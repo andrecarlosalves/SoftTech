@@ -37,6 +37,7 @@ const nav = document.getElementById('nav');
 const menu = document.getElementById('menu');
 const burger = document.getElementById('burger');
 const fab = document.querySelector('.fab');
+const toTop = document.querySelector('.totop');
 const hero = document.getElementById('inicio');
 let lastY = scrollY;
 function onScroll() {
@@ -45,6 +46,7 @@ function onScroll() {
   nav.classList.toggle('hide', y > 600 && y > lastY && !nav.classList.contains('open'));
   lastY = y;
   if (fab) fab.classList.toggle('show', y > (hero?.offsetHeight || 600) * 0.8);
+  if (toTop) toTop.classList.toggle('show', y > innerHeight * 1.2);
 }
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -193,3 +195,10 @@ document.querySelectorAll('.qa details').forEach(d => d.addEventListener('toggle
 initIntro();
 initHero();
 initDemos();
+
+// Voltar ao topo
+document.querySelector('.totop')?.addEventListener('click', e => {
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  track('back_to_top');
+});
