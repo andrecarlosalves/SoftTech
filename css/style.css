@@ -801,3 +801,16 @@ html.intro-run .hero,html.intro-run .hero *{animation-play-state:paused!importan
 @media (prefers-reduced-motion:reduce){.fl{opacity:1;transform:none;filter:none;transition:none}}
 html:not(.js) .fl{opacity:1;transform:none;filter:none}
 @media (max-width:920px){.floats .fl{padding-right:30px}}
+/* celular: balões com a segunda linha, como no computador */
+@media (max-width:620px){
+ .hero{--stage:min(124vw,500px)}
+ .floats .fl{max-width:50%;min-width:0}
+ .fl .fl-s{display:block;font-size:11.5px;line-height:1.3;margin-top:1px}
+ .fl-1{left:3%;bottom:calc(var(--stage)*.77)}.fl-2{right:3%;bottom:calc(var(--stage)*.56)}
+ .fl-3{left:3%;bottom:calc(var(--stage)*.27)}.fl-4{right:3%;bottom:calc(var(--stage)*.05)}
+}
+@media (max-width:620px){
+ .hero{--stage:min(150vw,600px)}
+ .floats .fl{max-width:66%;width:66%}
+ .fl-1{bottom:calc(var(--stage)*.80)}.fl-2{bottom:calc(var(--stage)*.57)}.fl-3{bottom:calc(var(--stage)*.32)}.fl-4{bottom:calc(var(--stage)*.08)}
+}
