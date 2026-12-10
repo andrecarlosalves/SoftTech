@@ -22,7 +22,7 @@ document.querySelectorAll('[data-wa]').forEach(a => {
   a.addEventListener('click', () => track('whatsapp_click', { context: a.dataset.wa, place: a.closest('section,header,footer')?.id || a.className }));
 });
 const num = document.getElementById('wa-num');
-if (num) { num.textContent = WA.display; setWa(num, 'geral'); }
+if (num) { num.textContent = WA.display; if (num.tagName === 'A') setWa(num, 'geral'); }
 
 /* Título do hero: cada linha sobe em sequência */
 document.querySelectorAll('.hero-t .ln').forEach((ln, i) => {
