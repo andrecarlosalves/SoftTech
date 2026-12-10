@@ -840,3 +840,9 @@ html:not(.js) .fl{opacity:1;transform:none;filter:none}
 .totop:hover .tt-ar{opacity:1;transform:translateY(-6px)}
 .totop:focus-visible{outline:2px solid #5B5BFF;outline-offset:3px}
 @media (max-width:620px){.totop{right:18px;bottom:150px;width:46px;height:46px}}
+/* redes sociais no rodapé */
+.social{display:flex;gap:10px;margin-top:20px}
+.social a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line2);background:var(--panel);transition:transform .25s var(--ease),border-color .25s}
+.social a[hidden]{display:none}
+.social a:hover{transform:translateY(-2px);border-color:var(--gray)}
+.social svg{width:24px;height:24px}
