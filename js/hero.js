@@ -61,10 +61,11 @@ export function initHero() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const stacked = W <= 920 || matchMedia('(max-width:1200px) and (orientation:portrait)').matches;
     if (!stacked) {
-      cx = W * 0.69; cy = H * 0.36; R = Math.min(W, H) * 0.19;
+      cx = W * 0.74; cy = H * 0.52; R = Math.min(W * 0.2, H * 0.24);
     } else {
-      const top = heroIn ? heroIn.offsetTop : H * 0.45;
-      cx = W * 0.5; cy = Math.max(top * 0.56, 150); R = Math.min(W * 0.3, top * 0.3);
+      const top = heroIn ? heroIn.offsetTop + heroIn.offsetHeight : H * 0.5;
+      const stage = Math.max(H - top, 200);
+      cx = W * 0.5; cy = top + stage * 0.52; R = Math.min(W * 0.28, stage * 0.3);
     }
     anchors = cards.filter(c => c.offsetParent !== null && getComputedStyle(c).display !== 'none').map(c => {
       const r = c.getBoundingClientRect();
