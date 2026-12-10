@@ -44,6 +44,11 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7Z" fill="currentColor"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="currentColor"/></symbol>
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+
+ <symbol id="ic-web" viewBox="0 0 32 32"><rect x="1.5" y="4" width="29" height="24" rx="5" fill="#2F6FEB"/><circle cx="6.5" cy="9" r="1.7" fill="#FF5F57"/><circle cx="11" cy="9" r="1.7" fill="#FEBC2E"/><circle cx="15.5" cy="9" r="1.7" fill="#28C840"/><rect x="18.5" y="7.2" width="9.5" height="3.6" rx="1.8" fill="#fff" opacity=".9"/><rect x="4.5" y="13" width="23" height="12" rx="2.5" fill="#fff"/><rect x="7.5" y="16" width="10" height="2.4" rx="1.2" fill="#2F6FEB"/><rect x="7.5" y="20.5" width="15" height="1.8" rx=".9" fill="#C9D6F5"/></symbol>
+ <symbol id="ic-ai" viewBox="0 0 32 32"><path d="M4 9a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-9l-6 5v-5.3A6 6 0 0 1 4 18Z" fill="#5B5BFF"/><path d="M16 7.5l1.6 4.4 4.4 1.6-4.4 1.6L16 19.5l-1.6-4.4-4.4-1.6 4.4-1.6Z" fill="#fff"/><path d="M26.5 1.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" fill="#FFC93C"/></symbol>
+ <symbol id="ic-auto" viewBox="0 0 32 32"><circle cx="14" cy="15" r="9" fill="none" stroke="#8C97AB" stroke-width="5" stroke-dasharray="3.6 3.47"/><circle cx="14" cy="15" r="7.5" fill="#B9C2D3"/><circle cx="14" cy="15" r="3" fill="#0E0F2A"/><path d="M24.5 13 19 22h4l-1.5 8 6.5-10h-4.2l1.7-7Z" fill="#FF8A00"/></symbol>
+ <symbol id="ic-puz" viewBox="0 0 32 32"><path d="M5 10h6a3.2 3.2 0 1 1 6.4 0H24v6.2a3.2 3.2 0 1 1 0 6.4V29h-6.6a3.2 3.2 0 1 0-6.4 0H5v-6.4a3.2 3.2 0 1 0 0-6.4Z" fill="#39C98A"/><path d="M5 10h6a3.2 3.2 0 1 1 6.4 0H24v3H5Z" fill="#fff" opacity=".18"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
 </svg>
 
@@ -106,13 +111,20 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
    <h2 id="sol-t" data-rv>Quatro frentes. Um parceiro de tecnologia.</h2>
    <p class="sec-sub" data-rv>Encontramos onde a tecnologia gera mais resultado e entregamos a solução completa.</p>
   </div>
+  <nav class="p-index" aria-label="As 4 frentes" data-rv>
+   <a class="pi" href="#f-site"><span class="pi-ic"><svg><use href="#ic-web"/></svg></span><span class="pi-n">01</span><b>Sites e Logo</b><span class="pi-s">Sua marca bem apresentada</span></a>
+   <a class="pi" href="#f-ia"><span class="pi-ic"><svg><use href="#ic-ai"/></svg></span><span class="pi-n">02</span><b>Inteligência Artificial</b><span class="pi-s">Atendimento que não para</span></a>
+   <a class="pi" href="#f-auto"><span class="pi-ic"><svg><use href="#ic-auto"/></svg></span><span class="pi-n">03</span><b>Automação</b><span class="pi-s">Tarefas que se fazem sozinhas</span></a>
+   <a class="pi" href="#f-sob"><span class="pi-ic"><svg><use href="#ic-puz"/></svg></span><span class="pi-n">04</span><b>Sob medida</b><span class="pi-s">Feito para a sua operação</span></a>
+  </nav>
 
-  <article class="pillar" data-rv>
+  <article id="f-site" class="pillar" data-rv>
    <div class="p-txt">
-    <p class="p-tag"><i></i>Experiências digitais</p>
-    <h3>Presença digital que impressiona e converte.</h3>
-    <ul class="p-list"><li>Sites profissionais</li><li>Landing pages</li><li>Rápido e no Google</li></ul>
-    <a class="p-link" data-wa="site" href="#contato">Conversar sobre um site<svg class="ar"><use href="#i-arrow"/></svg></a>
+    <div class="p-head"><span class="p-ic"><svg><use href="#ic-web"/></svg></span><span class="p-num" aria-hidden="true">01</span></div>
+    <h3>Sites e Logo</h3>
+    <p class="p-lead">Presença digital que impressiona e converte.</p>
+    <ul class="p-list"><li>Sites profissionais</li><li>Landing pages</li><li>Rápido e no Google</li><li class="p-logo">Criação de logo <em>também avulso</em></li></ul>
+    <a class="p-link" data-wa="site" href="#contato">Conversar sobre site ou logo<svg class="ar"><use href="#i-arrow"/></svg></a>
    </div>
    <div class="p-vis vis-web" aria-hidden="true">
     <div class="bw">
@@ -125,13 +137,15 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
       <div class="bw-toast">Novo contato recebido</div>
      </div>
     </div>
+    <div class="lg-card"><svg viewBox="0 0 60 60" class="lg-mark"><rect class="lg-a" x="8" y="8" width="26" height="26" rx="8" fill="#5B5BFF"/><circle class="lg-b" cx="38" cy="38" r="14" fill="#FF8A00"/><circle class="lg-c" cx="38" cy="16" r="6" fill="#fff"/></svg><span><b>Sua marca</b><small>Logo sob medida</small></span></div>
    </div>
   </article>
 
-  <article class="pillar rev" data-rv>
+  <article id="f-ia" class="pillar rev" data-rv>
    <div class="p-txt">
-    <p class="p-tag"><i></i>Inteligência artificial</p>
-    <h3>Inteligência que trabalha pelo seu negócio.</h3>
+    <div class="p-head"><span class="p-ic"><svg><use href="#ic-ai"/></svg></span><span class="p-num" aria-hidden="true">02</span></div>
+    <h3>Inteligência Artificial</h3>
+    <p class="p-lead">Inteligência que trabalha pelo seu negócio.</p>
     <ul class="p-list"><li>Agentes de IA</li><li>Atendimento 24h</li><li>IA personalizada</li></ul>
     <a class="p-link" data-wa="ia" href="#contato">Conversar sobre um agente de IA<svg class="ar"><use href="#i-arrow"/></svg></a>
    </div>
@@ -147,10 +161,11 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
    </div>
   </article>
 
-  <article class="pillar" data-rv>
+  <article id="f-auto" class="pillar" data-rv>
    <div class="p-txt">
-    <p class="p-tag"><i></i>Automação empresarial</p>
-    <h3>Menos tarefas manuais. Mais possibilidades.</h3>
+    <div class="p-head"><span class="p-ic"><svg><use href="#ic-auto"/></svg></span><span class="p-num" aria-hidden="true">03</span></div>
+    <h3>Automação</h3>
+    <p class="p-lead">Menos tarefas manuais. Mais possibilidades.</p>
     <ul class="p-list"><li>WhatsApp automático</li><li>Agendamentos</li><li>Processos internos</li></ul>
     <a class="p-link" data-wa="automacao" href="#contato">Conversar sobre automação<svg class="ar"><use href="#i-arrow"/></svg></a>
    </div>
@@ -177,10 +192,11 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
    </div>
   </article>
 
-  <article class="pillar rev" data-rv>
+  <article id="f-sob" class="pillar rev" data-rv>
    <div class="p-txt">
-    <p class="p-tag"><i></i>Soluções personalizadas</p>
-    <h3>Tecnologia desenvolvida para sua realidade.</h3>
+    <div class="p-head"><span class="p-ic"><svg><use href="#ic-puz"/></svg></span><span class="p-num" aria-hidden="true">04</span></div>
+    <h3>Sob medida</h3>
+    <p class="p-lead">Tecnologia desenvolvida para sua realidade.</p>
     <ul class="p-list"><li>Sistemas sob medida</li><li>Integrações</li><li>Processos específicos</li></ul>
     <a class="p-link" data-wa="sob-medida" href="#contato">Conversar sobre um projeto<svg class="ar"><use href="#i-arrow"/></svg></a>
    </div>
@@ -318,6 +334,7 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <button type="button" role="radio" aria-checked="false" data-k="ia">Agente de IA</button>
     <button type="button" role="radio" aria-checked="false" data-k="whatsapp">Automação de WhatsApp</button>
     <button type="button" role="radio" aria-checked="false" data-k="automacao">Automação de processos</button>
+    <button type="button" role="radio" aria-checked="false" data-k="logo">Criação de logo</button>
     <button type="button" role="radio" aria-checked="false" data-k="sob-medida">Solução sob medida</button>
     <button type="button" role="radio" aria-checked="true" data-k="geral">Ainda não sei</button>
    </div>
@@ -353,13 +370,14 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <p>Sites, agentes de IA e automações para empresas.</p>
    </div>
    <nav aria-label="Navegação do rodapé"><p>Navegação</p><a href="#solucoes">Soluções</a><a href="#demonstracoes">Demonstrações</a><a href="#como-funciona">Como funciona</a><a href="#duvidas">Dúvidas</a></nav>
-   <nav aria-label="Soluções"><p>Soluções</p><a data-wa="site" href="#contato">Experiências digitais</a><a data-wa="ia" href="#contato">Inteligência artificial</a><a data-wa="automacao" href="#contato">Automação empresarial</a><a data-wa="sob-medida" href="#contato">Soluções personalizadas</a></nav>
+   <nav aria-label="Soluções"><p>Soluções</p><a data-wa="site" href="#contato">Sites</a><a data-wa="logo" href="#contato">Criação de logo</a><a data-wa="ia" href="#contato">Inteligência Artificial</a><a data-wa="automacao" href="#contato">Automação</a><a data-wa="sob-medida" href="#contato">Sob medida</a></nav>
    <div class="foot-c"><p>Contato</p><a data-wa="geral" href="#contato" class="wa-n" id="wa-num"></a><a href="https://www.instagram.com/iasofttech/" target="_blank" rel="noopener">Instagram @iasofttech</a><span>iasofttech.com.br</span><span>Atendimento online em todo o Brasil</span></div>
   </div>
   <div class="foot-bot"><span>© 2026 SoftTech • Soluções em IA</span><a href="#inicio">Voltar ao topo ↑</a></div>
  </div>
 </footer>
 
+<div class="p-prog" id="p-prog" aria-hidden="true"><b>01</b><span>/ 04</span><i></i><i></i><i></i><i></i></div>
 <a class="fab" data-wa="geral" href="#contato" aria-label="Falar no WhatsApp"><svg><use href="#i-wa"/></svg></a>
 
 <script type="module" src="js/main.js"></script>

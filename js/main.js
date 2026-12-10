@@ -67,7 +67,24 @@ const navIO = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 secs.forEach(s => navIO.observe(s));
 
-/* Modo claro / escuro */
+/* Indicador 01/04 das frentes */
+const prog = document.getElementById('p-prog');
+const fronts = [...document.querySelectorAll('.pillar[id]')];
+if (prog && fronts.length) {
+  const dots = [...prog.querySelectorAll('i')];
+  const setF = i => { prog.querySelector('b').textContent = String(i + 1).padStart(2, '0'); dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
+  setF(0);
+  const frontIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setF(fronts.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+  fronts.forEach(f => frontIO.observe(f));
+  const first = fronts[0], last = fronts[fronts.length - 1];
+  const showProg = () => {
+    const a = first.getBoundingClientRect().top, b = last.getBoundingClientRect().bottom;
+    prog.classList.toggle('show', a < innerHeight * 0.5 && b > innerHeight * 0.5);
+  };
+  addEventListener('scroll', showProg, { passive: true });
+  showProg();
+}
+
 const modeBtn = document.getElementById('mode');
 function applyMode(m) {
   root.dataset.mode = m;

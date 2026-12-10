@@ -9,6 +9,7 @@ export const WA_MSG = {
   ia: 'Olá! Vim pelo site da SoftTech e quero entender como um agente de IA pode atender os clientes da minha empresa.',
   whatsapp: 'Olá! Vim pelo site da SoftTech e quero automatizar o atendimento da minha empresa no WhatsApp.',
   automacao: 'Olá! Vim pelo site da SoftTech e quero automatizar processos e tarefas repetitivas da minha empresa.',
+  logo: 'Olá! Vim pelo site da SoftTech e tenho interesse na criação de um logo para minha empresa.',
   'sob-medida': 'Olá! Vim pelo site da SoftTech e tenho uma ideia de solução sob medida para minha empresa. Podemos conversar?',
 };
 
