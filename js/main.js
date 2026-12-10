@@ -2,6 +2,7 @@ import { WA, WA_MSG } from './data.js';
 import { track } from './analytics.js';
 import { initHero } from './hero.js';
 import { initDemos } from './demos.js';
+import { initIntro } from './intro.js';
 
 const root = document.documentElement;
 root.classList.add('js');
@@ -189,5 +190,6 @@ if (fine && !reduce) {
 /* FAQ: registra perguntas abertas */
 document.querySelectorAll('.qa details').forEach(d => d.addEventListener('toggle', () => d.open && track('faq_open', { q: d.querySelector('summary')?.textContent.trim() })));
 
+initIntro();
 initHero();
 initDemos();

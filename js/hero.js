@@ -28,6 +28,7 @@ export function initHero() {
   }
   nodes.map((n, j) => [j, dist(n, nodes[0])]).filter(([j]) => j).sort((p, q) => p[1] - q[1]).slice(0, 9).forEach(([j]) => link(0, j));
   const nb = adj.map(s => [...s]);
+  nodes.forEach(n => { n.dc = Math.hypot(n.x, n.y, n.z); });
 
   // Sinais viajando pelas ligações
   const signals = [];
@@ -41,6 +42,10 @@ export function initHero() {
   const outer = () => 1 + Math.floor(rnd() * (N - 1));
   for (let i = 0; i < 7; i++) spawn(outer());
   let corePulse = 0;
+  // montagem da rede: 0 (vazia) a 1 (completa)
+  let grow = reduce ? 1 : 0, growing = false;
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const kOf = d => Math.max(0, Math.min(1, (grow * 1.45 - (d - 0.3)) / 0.35));
 
   let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 100, anchors = [];
   let mx = 0, my = 0, tx = 0, ty = 0, t = 0, running = false, visible = true, raf = 0;
@@ -76,25 +81,28 @@ export function initHero() {
 
   function frame(dt) {
     t += dt;
+    if (growing && grow < 1) grow = Math.min(1, grow + dt / 1500);
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
     ctx.clearRect(0, 0, W, H);
     const ox = cx + mx * 14, oy = cy + my * 10;
 
     // conexões com os cartões
-    anchors.forEach((a, i) => {
+    const linkA = Math.max(0, Math.min(1, (grow - 0.55) / 0.45));
+    if (linkA > 0) anchors.forEach((a, i) => {
+      ctx.globalAlpha = linkA;
       const mx2 = (ox + a.x) / 2 + (i % 2 ? 40 : -40), my2 = (oy + a.y) / 2 - 30;
       ctx.strokeStyle = C.line; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(mx2, my2, a.x, a.y); ctx.stroke();
       const p = ((t * 0.00028 + i * 0.27) % 1), q = 1 - p;
       const px = q * q * ox + 2 * q * p * mx2 + p * p * a.x, py = q * q * oy + 2 * q * p * my2 + p * p * a.y;
-      ctx.fillStyle = C.sig; ctx.globalAlpha = Math.sin(p * Math.PI);
+      ctx.fillStyle = C.sig; ctx.globalAlpha = Math.sin(p * Math.PI) * linkA;
       ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     });
 
     // halo
     const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 1.5);
     g.addColorStop(0, C.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 1.5, 0, 7); ctx.fill();
+    ctx.globalAlpha = ease(grow); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 1.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
 
     // projeção 3D
     const ry = t * 0.00012 + mx * 0.5, rx = 0.3 + my * 0.3;
@@ -110,13 +118,14 @@ export function initHero() {
     ctx.lineWidth = 1;
     for (const [i, j] of edges) {
       const a = P[i], b = P[j], d = (a.d + b.d) / 2;
-      const lit = Math.max(nodes[i].g, nodes[j].g);
-      ctx.strokeStyle = `rgba(${C.edge},${0.07 + d * 0.28 + lit * 0.35})`;
+      const lit = Math.max(nodes[i].g, nodes[j].g), k = Math.min(kOf(nodes[i].dc), kOf(nodes[j].dc));
+      if (k <= 0) continue;
+      ctx.strokeStyle = `rgba(${C.edge},${(0.07 + d * 0.28 + lit * 0.35) * k})`;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
 
     // sinais
-    for (let k = signals.length - 1; k >= 0; k--) {
+    if (grow >= 1) for (let k = signals.length - 1; k >= 0; k--) {
       const s = signals[k];
       s.t += s.sp * dt;
       if (s.t >= 1) {
@@ -139,7 +148,8 @@ export function initHero() {
     for (const i of order) {
       const p = P[i], n = nodes[i];
       n.g = Math.max(0, n.g - dt * 0.0012);
-      const r = (1.7 + p.d * 2.4) * (1 + n.g * 0.6);
+      const kk = kOf(n.dc); if (kk <= 0) continue;
+      const r = (1.7 + p.d * 2.4) * (1 + n.g * 0.6) * ease(kk);
       if (n.g > 0.02) {
         ctx.fillStyle = C.sig; ctx.globalAlpha = n.g * 0.3;
         ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
@@ -150,7 +160,7 @@ export function initHero() {
 
     // núcleo (nó de saída do logo)
     corePulse = Math.max(0, corePulse - dt * 0.0015);
-    const pr = R * 0.15 * (1 + Math.sin(t * 0.002) * 0.04 + corePulse * 0.12);
+    const pr = R * 0.15 * (1 + Math.sin(t * 0.002) * 0.04 + corePulse * 0.12) * ease(Math.min(1, grow * 3));
     ctx.fillStyle = C.core; ctx.beginPath(); ctx.arc(ox, oy, pr, 0, 7); ctx.fill();
     ctx.strokeStyle = C.core; ctx.lineWidth = 1;
     ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(ox, oy, pr * 1.7, 0, 7); ctx.stroke();
@@ -180,5 +190,10 @@ export function initHero() {
   }
   // cartões entram com animação: reposiciona as âncoras depois
   setTimeout(measure, 1600);
+  const begin = () => { growing = true; if (reduce) grow = 1; start(); if (!running) { grow = 1; frame(0); } };
+  if (document.documentElement.classList.contains('intro-run')) {
+    document.addEventListener('intro:done', begin, { once: true });
+    setTimeout(begin, 4200);
+  } else begin();
   start();
 }
