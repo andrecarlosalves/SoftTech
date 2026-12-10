@@ -74,7 +74,7 @@ export function initHero() {
     } else {
       const top = heroIn ? heroIn.offsetTop + heroIn.offsetHeight : H * 0.5;
       const stage = Math.max(H - top, 200);
-      cx = W * 0.5; cy = top + stage * 0.52; R = Math.min(W * 0.28, stage * 0.3);
+      cx = W * 0.5; cy = top + stage * 0.52; R = W <= 620 ? Math.min(W * 0.4, stage * 0.42) : Math.min(W * 0.28, stage * 0.3);
     }
     anchors = cards.filter(c => c.offsetParent !== null && getComputedStyle(c).display !== 'none').map(c => {
       const r = c.getBoundingClientRect();

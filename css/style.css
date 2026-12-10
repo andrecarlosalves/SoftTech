@@ -814,3 +814,14 @@ html:not(.js) .fl{opacity:1;transform:none;filter:none}
  .floats .fl{max-width:66%;width:66%}
  .fl-1{bottom:calc(var(--stage)*.80)}.fl-2{bottom:calc(var(--stage)*.57)}.fl-3{bottom:calc(var(--stage)*.32)}.fl-4{bottom:calc(var(--stage)*.08)}
 }
+/* celular: nome da frente + uma linha (pedido do André) */
+@media (max-width:620px){
+ .hero{--stage:min(132vw,540px)}
+ .floats .fl{width:auto;max-width:72%;align-items:center}
+ .fl .fl-k{font:600 13.5px/1.25 var(--disp);color:var(--ink)}
+ .fl b{display:none}
+ .fl .fl-s{display:block;font-size:12px;color:var(--gray)}
+ .fl-3 b{display:block;font:400 12px/1.3 var(--text);color:var(--gray)}
+ .fl-3 .fl-s{display:none}
+ .fl-1{bottom:calc(var(--stage)*.80)}.fl-2{bottom:calc(var(--stage)*.60)}.fl-3{bottom:calc(var(--stage)*.27)}.fl-4{bottom:calc(var(--stage)*.07)}
+}
