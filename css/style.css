@@ -438,7 +438,8 @@ p{margin:0}
  .menu{inset:68px 0 auto}
  .mark{width:38px;height:38px}.mark svg{width:30px;height:30px}
  .word b{font-size:19px}.word small{font-size:12px}
- .hero{padding-top:84px;padding-bottom:56px}
+ .hero{padding-top:84px;padding-bottom:28px}
+ .vision{padding-top:44px;padding-bottom:64px}
  .hero-in{margin-top:min(86vw,360px)}
  .hero-t{font-size:clamp(44px,13.4vw,64px)}
  .fl{font-size:12px}.fl b{font-size:13px}.fl-k{font-size:11px}
@@ -496,3 +497,4 @@ p{margin:0}
  .fl-1{left:4%;top:13vw}.fl-2{left:auto;right:4%;top:21vw}.fl-3{left:4%;top:41vw}.fl-4{left:auto;right:4%;top:49vw}
 }
 @media (prefers-reduced-motion:reduce){.ic-list .ck path{stroke-dashoffset:0!important}.ic-msg path.tk1,.ic-msg path.tk2{stroke:#53BDEB!important}.ic-chart .b{transform:none!important}.ic-chart .tr{stroke-dashoffset:0!important}}
+@media (min-width:621px) and (max-width:920px){.vision{padding-top:64px}}
