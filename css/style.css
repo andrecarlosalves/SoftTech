@@ -651,3 +651,12 @@ p{margin:0}
  .tabs button{justify-content:flex-start;padding:0 12px;font-size:14px;min-height:46px}
 }
 @media (max-width:620px){.tabs button{text-align:left;line-height:1.2;font-size:13.5px;gap:7px}}
+/* frentes: lista com ✓ e botão principal */
+.p-list{display:grid;gap:12px;margin-top:24px}
+.p-list li,.p-list li.p-logo{display:flex;align-items:flex-start;gap:11px;padding:0;border:0;border-radius:0;font-size:16px;line-height:1.4;color:var(--ink)}
+.p-list li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:color-mix(in srgb,var(--yel) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%238C8CFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+:root[data-mode=light] .p-list li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%234040E0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.p-list li em{background:none;padding:0;margin-left:2px;border-radius:0;color:var(--yelt);font-size:13px;font-weight:600;vertical-align:0;align-self:center}
+.p-acts{margin-top:32px;gap:16px 28px}
+.p-cta{min-height:52px;padding:0 22px}
+@media (max-width:620px){.p-acts{flex-direction:column;align-items:stretch}.p-cta{width:100%}.p-try{align-self:center}.p-list li{font-size:15.5px}}
