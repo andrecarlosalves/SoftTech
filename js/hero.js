@@ -1,5 +1,6 @@
-// Núcleo de inteligência do hero: esfera de partículas em pseudo-3D (Canvas 2D),
-// anel de órbita, conexões com os cartões flutuantes e pulsos de dados.
+// Núcleo de inteligência do hero: rede neural em 3D (Canvas 2D).
+// Nós ligados por sinapses, sinais índigo percorrendo as ligações e acendendo os nós,
+// núcleo central (o nó de saída do logo) e ligações com os cartões flutuantes.
 export function initHero() {
   const hero = document.getElementById('inicio');
   const cv = document.getElementById('core');
@@ -9,19 +10,37 @@ export function initHero() {
   const cards = [...hero.querySelectorAll('[data-anchor]')];
   const heroIn = hero.querySelector('.hero-in');
 
-  const N = 420;
-  const pts = [];
-  const ga = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const th = ga * i;
-    pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r, s: Math.random() });
+  // Rede: nó 0 é o núcleo, no centro. Demais nós dentro de uma esfera.
+  const N = 78;
+  const nodes = [{ x: 0, y: 0, z: 0, g: 0, core: true }];
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  while (nodes.length < N) {
+    const x = rnd() * 2 - 1, y = rnd() * 2 - 1, z = rnd() * 2 - 1, d = Math.hypot(x, y, z);
+    if (d > 1 || d < 0.38) continue;
+    nodes.push({ x, y: y * 0.92, z, g: 0, s: rnd() });
   }
-  // partículas soltas ao redor
-  const dust = Array.from({ length: 70 }, () => ({
-    a: Math.random() * Math.PI * 2, r: 1.25 + Math.random() * 0.9, y: (Math.random() - 0.5) * 1.4, sp: 0.1 + Math.random() * 0.25,
-  }));
+  const adj = nodes.map(() => new Set());
+  const edges = [];
+  const link = (i, j) => { if (i === j || adj[i].has(j)) return; adj[i].add(j); adj[j].add(i); edges.push([i, j]); };
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  for (let i = 1; i < N; i++) {
+    nodes.map((n, j) => [j, dist(nodes[i], n)]).filter(([j]) => j !== i && j !== 0).sort((p, q) => p[1] - q[1]).slice(0, 3).forEach(([j]) => link(i, j));
+  }
+  nodes.map((n, j) => [j, dist(n, nodes[0])]).filter(([j]) => j).sort((p, q) => p[1] - q[1]).slice(0, 9).forEach(([j]) => link(0, j));
+  const nb = adj.map(s => [...s]);
+
+  // Sinais viajando pelas ligações
+  const signals = [];
+  const spawn = from => {
+    const list = nb[from]; if (!list.length) return;
+    // tende a ir em direção ao núcleo
+    const sorted = [...list].sort((p, q) => dist(nodes[p], nodes[0]) - dist(nodes[q], nodes[0]));
+    const to = rnd() < 0.55 ? sorted[0] : list[Math.floor(rnd() * list.length)];
+    signals.push({ a: from, b: to, t: 0, sp: 0.0009 + rnd() * 0.0008 });
+  };
+  const outer = () => 1 + Math.floor(rnd() * (N - 1));
+  for (let i = 0; i < 7; i++) spawn(outer());
+  let corePulse = 0;
 
   let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 100, anchors = [];
   let mx = 0, my = 0, tx = 0, ty = 0, t = 0, running = false, visible = true, raf = 0;
@@ -29,8 +48,8 @@ export function initHero() {
   const colors = () => {
     const light = document.documentElement.dataset.mode === 'light';
     return light
-      ? { dot: [70, 70, 224], hi: [14, 22, 40], line: 'rgba(70,70,224,.28)', yel: '#4B4BF0', glow: 'rgba(91,91,255,.2)' }
-      : { dot: [140, 140, 255], hi: [245, 247, 250], line: 'rgba(140,140,255,.22)', yel: '#6B6BFF', glow: 'rgba(91,91,255,.3)' };
+      ? { node: '14,15,42', edge: '70,70,224', line: 'rgba(70,70,224,.28)', sig: '#4646E0', core: '#5B5BFF', glow: 'rgba(91,91,255,.18)' }
+      : { node: '245,247,250', edge: '140,140,255', line: 'rgba(140,140,255,.22)', sig: '#8C8CFF', core: '#5B5BFF', glow: 'rgba(91,91,255,.28)' };
   };
   let C = colors();
 
@@ -60,81 +79,84 @@ export function initHero() {
     ctx.clearRect(0, 0, W, H);
     const ox = cx + mx * 14, oy = cy + my * 10;
 
-    // conexões com cartões
+    // conexões com os cartões
     anchors.forEach((a, i) => {
       const mx2 = (ox + a.x) / 2 + (i % 2 ? 40 : -40), my2 = (oy + a.y) / 2 - 30;
       ctx.strokeStyle = C.line; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(mx2, my2, a.x, a.y); ctx.stroke();
-      // pulso
-      const p = ((t * 0.00028 + i * 0.27) % 1);
-      const q = 1 - p;
-      const px = q * q * ox + 2 * q * p * mx2 + p * p * a.x;
-      const py = q * q * oy + 2 * q * p * my2 + p * p * a.y;
-      ctx.fillStyle = C.yel; ctx.globalAlpha = Math.sin(p * Math.PI);
+      const p = ((t * 0.00028 + i * 0.27) % 1), q = 1 - p;
+      const px = q * q * ox + 2 * q * p * mx2 + p * p * a.x, py = q * q * oy + 2 * q * p * my2 + p * p * a.y;
+      ctx.fillStyle = C.sig; ctx.globalAlpha = Math.sin(p * Math.PI);
       ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     });
 
     // halo
-    const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 1.6);
+    const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 1.5);
     g.addColorStop(0, C.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 1.5, 0, 7); ctx.fill();
 
-    // esfera
-    const ry = t * 0.00018 + mx * 0.4, rx = 0.35 + my * 0.25;
+    // projeção 3D
+    const ry = t * 0.00012 + mx * 0.5, rx = 0.3 + my * 0.3;
     const cyr = Math.cos(ry), syr = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
-    const proj = [];
-    for (const p of pts) {
-      let x = p.x * cyr - p.z * syr, z = p.x * syr + p.z * cyr, y = p.y;
+    const P = nodes.map(n => {
+      let x = n.x * cyr - n.z * syr, z = n.x * syr + n.z * cyr, y = n.y;
       const y2 = y * cxr - z * sxr; z = y * sxr + z * cxr; y = y2;
-      const breathe = 1 + Math.sin(t * 0.0012 + p.s * 6) * 0.025;
-      const f = 2.6 / (2.6 + z);
-      proj.push({ x: ox + x * R * f * breathe, y: oy + y * R * f * breathe, z, s: p.s });
-    }
-    proj.sort((a, b) => a.z - b.z);
-    for (const p of proj) {
-      const d = (1 - p.z) / 2; // 1 = frente
-      const hot = p.s > 0.93;
-      const c = hot ? C.hi : C.dot;
-      ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${0.15 + d * 0.8})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, (hot ? 1.9 : 1.2) + d * 1.1, 0, 7); ctx.fill();
-    }
-    // ligações internas (frente)
-    ctx.strokeStyle = C.line; ctx.lineWidth = 0.6; ctx.beginPath();
-    for (let i = proj.length - 60; i < proj.length - 1; i += 3) {
-      const a = proj[i], b = proj[i + 1];
-      if (Math.hypot(a.x - b.x, a.y - b.y) < R * 0.5) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
-    }
-    ctx.stroke();
+      const f = 2.8 / (2.8 + z);
+      return { x: ox + x * R * 1.18 * f, y: oy + y * R * 1.18 * f, z, d: (1 - z) / 2 };
+    });
 
-    // anéis de órbita
-    ctx.save(); ctx.translate(ox, oy);
-    for (let k = 0; k < 2; k++) {
-      ctx.save(); ctx.rotate(k ? -0.5 : 0.35);
-      ctx.strokeStyle = k ? C.line : 'rgba(120,120,255,.45)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(0, 0, R * (1.32 + k * 0.18), R * (0.36 + k * 0.06), 0, 0, 7); ctx.stroke();
-      const a = t * (k ? -0.0005 : 0.0007);
-      ctx.fillStyle = k ? `rgb(${C.hi})` : C.yel;
-      ctx.beginPath(); ctx.arc(Math.cos(a) * R * (1.32 + k * 0.18), Math.sin(a) * R * (0.36 + k * 0.06), 3.2, 0, 7); ctx.fill();
-      ctx.restore();
+    // sinapses
+    ctx.lineWidth = 1;
+    for (const [i, j] of edges) {
+      const a = P[i], b = P[j], d = (a.d + b.d) / 2;
+      const lit = Math.max(nodes[i].g, nodes[j].g);
+      ctx.strokeStyle = `rgba(${C.edge},${0.07 + d * 0.28 + lit * 0.35})`;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    ctx.restore();
 
-    // núcleo
-    const pr = R * 0.17 * (1 + Math.sin(t * 0.002) * 0.06);
-    ctx.fillStyle = C.yel; ctx.beginPath(); ctx.arc(ox, oy, pr, 0, 7); ctx.fill();
-    ctx.strokeStyle = C.yel; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(ox, oy, pr * 1.9, 0, 7); ctx.stroke();
-    const w = (t * 0.0006) % 1;
-    ctx.globalAlpha = 0.5 * (1 - w); ctx.beginPath(); ctx.arc(ox, oy, pr * (1.2 + w * 3), 0, 7); ctx.stroke();
+    // sinais
+    for (let k = signals.length - 1; k >= 0; k--) {
+      const s = signals[k];
+      s.t += s.sp * dt;
+      if (s.t >= 1) {
+        signals.splice(k, 1);
+        if (s.b === 0) { corePulse = 1; spawn(outer()); }
+        else { nodes[s.b].g = 1; spawn(s.b); }
+        if (signals.length < 7) spawn(outer());
+        continue;
+      }
+      const a = P[s.a], b = P[s.b], t0 = Math.max(0, s.t - 0.18);
+      const x = a.x + (b.x - a.x) * s.t, y = a.y + (b.y - a.y) * s.t;
+      ctx.strokeStyle = C.sig; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.moveTo(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0); ctx.lineTo(x, y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = C.sig;
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill();
+    }
+
+    // nós (de trás para frente)
+    const order = P.map((p, i) => i).filter(i => i).sort((p, q) => P[p].z - P[q].z);
+    for (const i of order) {
+      const p = P[i], n = nodes[i];
+      n.g = Math.max(0, n.g - dt * 0.0012);
+      const r = (1.7 + p.d * 2.4) * (1 + n.g * 0.6);
+      if (n.g > 0.02) {
+        ctx.fillStyle = C.sig; ctx.globalAlpha = n.g * 0.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = n.g > 0.15 ? C.sig : `rgba(${C.node},${0.3 + p.d * 0.7})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    }
+
+    // núcleo (nó de saída do logo)
+    corePulse = Math.max(0, corePulse - dt * 0.0015);
+    const pr = R * 0.15 * (1 + Math.sin(t * 0.002) * 0.04 + corePulse * 0.12);
+    ctx.fillStyle = C.core; ctx.beginPath(); ctx.arc(ox, oy, pr, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.core; ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(ox, oy, pr * 1.7, 0, 7); ctx.stroke();
+    const w = (t * 0.0005) % 1;
+    ctx.globalAlpha = 0.45 * (1 - w); ctx.beginPath(); ctx.arc(ox, oy, pr * (1.2 + w * 3), 0, 7); ctx.stroke();
+    if (corePulse > 0) { ctx.globalAlpha = corePulse * 0.6; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, pr * (1 + (1 - corePulse) * 2.5), 0, 7); ctx.stroke(); }
     ctx.globalAlpha = 1;
-
-    // poeira
-    for (const d of dust) {
-      const a = d.a + t * 0.0001 * d.sp;
-      const z = Math.sin(a);
-      ctx.fillStyle = `rgba(${C.dot[0]},${C.dot[1]},${C.dot[2]},${0.12 + (z + 1) * 0.15})`;
-      ctx.beginPath(); ctx.arc(ox + Math.cos(a) * R * d.r * 1.3, oy + d.y * R + z * R * 0.2, 1.1, 0, 7); ctx.fill();
-    }
   }
 
   let last = 0;
