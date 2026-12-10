@@ -2,6 +2,7 @@ import { WA, WA_MSG } from './data.js';
 import { track } from './analytics.js';
 import { initHero } from './hero.js';
 import { initDemos } from './demos.js';
+import { initIntro } from './intro.js';
 
 const root = document.documentElement;
 root.classList.add('js');
@@ -21,7 +22,7 @@ document.querySelectorAll('[data-wa]').forEach(a => {
   a.addEventListener('click', () => track('whatsapp_click', { context: a.dataset.wa, place: a.closest('section,header,footer')?.id || a.className }));
 });
 const num = document.getElementById('wa-num');
-if (num) { num.textContent = WA.display; setWa(num, 'geral'); }
+if (num) { num.textContent = WA.display; if (num.tagName === 'A') setWa(num, 'geral'); }
 
 /* Título do hero: cada linha sobe em sequência */
 document.querySelectorAll('.hero-t .ln').forEach((ln, i) => {
@@ -36,6 +37,7 @@ const nav = document.getElementById('nav');
 const menu = document.getElementById('menu');
 const burger = document.getElementById('burger');
 const fab = document.querySelector('.fab');
+const toTop = document.querySelector('.totop');
 const hero = document.getElementById('inicio');
 let lastY = scrollY;
 function onScroll() {
@@ -44,6 +46,7 @@ function onScroll() {
   nav.classList.toggle('hide', y > 600 && y > lastY && !nav.classList.contains('open'));
   lastY = y;
   if (fab) fab.classList.toggle('show', y > (hero?.offsetHeight || 600) * 0.8);
+  if (toTop) toTop.classList.toggle('show', y > innerHeight * 1.2);
 }
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -67,7 +70,24 @@ const navIO = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 secs.forEach(s => navIO.observe(s));
 
-/* Modo claro / escuro */
+/* Indicador 01/04 das frentes */
+const prog = document.getElementById('p-prog');
+const fronts = [...document.querySelectorAll('.pillar[id]')];
+if (prog && fronts.length) {
+  const dots = [...prog.querySelectorAll('i')];
+  const setF = i => { prog.querySelector('b').textContent = String(i + 1).padStart(2, '0'); dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
+  setF(0);
+  const frontIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setF(fronts.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+  fronts.forEach(f => frontIO.observe(f));
+  const first = fronts[0], last = fronts[fronts.length - 1];
+  const showProg = () => {
+    const a = first.getBoundingClientRect().top, b = last.getBoundingClientRect().bottom;
+    prog.classList.toggle('show', a < innerHeight * 0.5 && b > innerHeight * 0.5);
+  };
+  addEventListener('scroll', showProg, { passive: true });
+  showProg();
+}
+
 const modeBtn = document.getElementById('mode');
 function applyMode(m) {
   root.dataset.mode = m;
@@ -99,7 +119,8 @@ const stmt = document.getElementById('statement');
 let words = [];
 if (stmt) {
   const parts = stmt.textContent.trim().split(/\s+/);
-  const hiFrom = parts.length - 3; // "ainda não era possível." fica em amarelo
+  const firstEnd = parts.findIndex(w => w.endsWith('.'));
+  const hiFrom = firstEnd >= 0 && firstEnd < parts.length - 1 ? firstEnd + 1 : parts.length - 3; // segunda frase em destaque
   stmt.setAttribute('aria-label', stmt.textContent.trim());
   stmt.replaceChildren(...parts.flatMap((w, i) => {
     const s = document.createElement('span');
@@ -171,5 +192,13 @@ if (fine && !reduce) {
 /* FAQ: registra perguntas abertas */
 document.querySelectorAll('.qa details').forEach(d => d.addEventListener('toggle', () => d.open && track('faq_open', { q: d.querySelector('summary')?.textContent.trim() })));
 
+initIntro();
 initHero();
 initDemos();
+
+// Voltar ao topo
+document.querySelector('.totop')?.addEventListener('click', e => {
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  track('back_to_top');
+});
