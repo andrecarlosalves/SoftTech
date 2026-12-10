@@ -171,6 +171,8 @@ dialog::backdrop{background:rgba(4,5,8,.7);backdrop-filter:blur(3px)}
 .mform footer{border-top:1px solid var(--line)}
 .mform h2{font-size:19px;margin:0}
 .sp{flex:1}
+dialog.small{width:min(420px,calc(100vw - 24px))}
+.grid.one{grid-template-columns:1fr;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;overflow:auto}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--gray)}
 .fld.wide{grid-column:1/-1}

@@ -164,7 +164,7 @@ function openForm({ title, fields, data = {}, onSave, danger }) {
   dlg.showModal();
   const form = $("form", dlg);
   dlg.querySelectorAll("[data-close]").forEach(b => b.onclick = () => dlg.close());
-  if (danger) $("[data-danger]", dlg).onclick = async () => { if (confirm(danger.confirm)) { await danger.run(); dlg.close(); render(); } };
+  if (danger) $("[data-danger]", dlg).onclick = async () => { if (await ask(danger.confirm, danger.label)) { await danger.run(); dlg.close(); render(); } };
   form.onsubmit = async e => {
     e.preventDefault();
     const out = { ...data };
@@ -453,12 +453,24 @@ const A = {
     download(`cobrancas-${today()}.csv`, "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n"), "text/csv");
   },
   backup: () => download(`backup-painel-softtech-${today()}.json`, S.backupJson(), "application/json"),
-  import: async el => { const f = el.files[0]; if (!f) return; if (!confirm("Importar este backup? Registros com o mesmo código serão substituídos.")) return; try { await S.importJson(await f.text()); render(); toast("Backup importado"); } catch (e) { console.error(e); toast("Arquivo de backup inválido.", true); } },
+  import: async el => { const f = el.files[0]; if (!f) return; if (!(await ask("Importar este backup? Registros com o mesmo código serão substituídos.", "Importar"))) return; try { await S.importJson(await f.text()); render(); toast("Backup importado"); } catch (e) { console.error(e); toast("Arquivo de backup inválido.", true); } },
   restore: async el => { await S.restore(el.dataset.col, el.dataset.id); render(); toast("Restaurado"); },
-  destroy: async el => { if (confirm("Apagar de vez? Isso não pode ser desfeito.")) { await S.destroy(el.dataset.col, el.dataset.id); render(); } },
-  resetDemo: () => { if (confirm("Voltar aos dados de exemplo?")) S.resetDemo(); },
+  destroy: async el => { if (await ask("Apagar de vez? Isso não pode ser desfeito.", "Apagar de vez")) { await S.destroy(el.dataset.col, el.dataset.id); render(); } },
+  resetDemo: async () => { if (await ask("Voltar aos dados de exemplo?", "Restaurar")) S.resetDemo(); },
   logout: () => S.logout()
 };
+
+// Confirmação dentro do painel (no lugar do confirm() do navegador)
+function ask(msg, ok = "Confirmar") {
+  return new Promise(res => {
+    const d = $("#confirm");
+    d.innerHTML = `<div class="mform"><div class="grid one"><p>${esc(msg)}</p></div><footer><span class="sp"></span><button class="btn ghost" data-no>Cancelar</button><button class="btn primary" data-yes>${esc(ok)}</button></footer></div>`;
+    const done = v => { d.close(); res(v); };
+    $("[data-no]", d).onclick = () => done(false); $("[data-yes]", d).onclick = () => done(true);
+    d.oncancel = e => { e.preventDefault(); done(false); };
+    d.showModal(); $("[data-yes]", d).focus();
+  });
+}
 
 function download(name, text, type) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -489,7 +501,7 @@ function shell() {
     ${DEMO ? `<span class="demo" title="Dados fictícios, guardados só neste navegador">Demonstração</span>` : ""}<button class="btn primary sm quick-m" data-act="quick" aria-label="Novo">${ic("plus")}</button></header>
     <main id="view" class="view"></main></div>
   <nav class="bottom">${NAV.map(([k, t, i]) => `<a href="#/${k}" data-nav="${k}">${ic(i)}<span>${t}</span></a>`).join("")}</nav>
-  <dialog id="modal"></dialog><div id="toast" class="toast" role="status"></div>`;
+  <dialog id="modal"></dialog><dialog id="confirm" class="small"></dialog><div id="toast" class="toast" role="status"></div>`;
 
   A.quick = () => { const d = $("#modal"); d.innerHTML = `<div class="mform quickm"><header><h2>Novo</h2><button class="ibtn" data-close aria-label="Fechar">×</button></header><div class="qgrid">
     <button class="qbtn" data-act="newCli">${ic("users")}<b>Cliente</b></button><button class="qbtn" data-act="newServ">${ic("box")}<b>Serviço</b></button><button class="qbtn" data-act="newCob">${ic("money")}<b>Cobrança</b></button></div></div>`;
