@@ -776,3 +776,28 @@ html.intro-run .hero,html.intro-run .hero *{animation-play-state:paused!importan
 .intro.open .intro-ring{transform:scale(1);transition:transform .95s cubic-bezier(.7,0,.2,1);animation:iRingOut .95s ease-in forwards}
 @keyframes iRingOut{0%{opacity:1}70%{opacity:.8}100%{opacity:0}}
 @supports not (mask:radial-gradient(circle,red,blue)){.intro.out{animation:iOut .6s ease forwards}}
+
+/* ===== Balões do topo v2: atalhos + surgem como notificações ===== */
+.floats{z-index:0;pointer-events:none}
+.hero-in{pointer-events:none}
+.hero-in>*{pointer-events:auto}
+.fl{pointer-events:auto;text-decoration:none;color:var(--ink);padding-right:34px;cursor:pointer;
+ opacity:0;transform:translateY(10px) scale(.86);filter:blur(6px);
+ animation:bob 7s ease-in-out infinite;
+ transition:opacity .5s var(--ease),transform .7s cubic-bezier(.3,1.5,.5,1),filter .5s var(--ease),border-color .3s,box-shadow .3s,background .3s}
+.no-js .fl,.fl.on{opacity:1;transform:none;filter:none}
+.fl-go{position:absolute;right:12px;top:50%;width:15px;height:15px;margin-top:-7.5px;color:var(--gray);transition:transform .3s var(--ease),color .3s}
+.fl::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--yel);opacity:0;pointer-events:none}
+.fl.ping::after{animation:flPing .9s var(--ease)}
+.fl.ping{border-color:color-mix(in srgb,var(--yel) 70%,var(--line2));box-shadow:0 0 0 1px color-mix(in srgb,var(--yel) 40%,transparent),0 18px 50px -10px color-mix(in srgb,var(--yel) 55%,transparent)}
+@keyframes flPing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@media (hover:hover){
+ .fl.on:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--yel) 60%,var(--line2));background:color-mix(in srgb,var(--panel2) 92%,transparent)}
+ .fl:hover .fl-go{color:var(--yelt);transform:translateX(3px)}
+}
+.fl:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
+.fl-i svg use{pointer-events:none}
+@media (max-width:620px){.fl{padding-right:28px}.fl-go{right:9px;width:13px;height:13px;margin-top:-6.5px}}
+@media (prefers-reduced-motion:reduce){.fl{opacity:1;transform:none;filter:none;transition:none}}
+html:not(.js) .fl{opacity:1;transform:none;filter:none}
+@media (max-width:920px){.floats .fl{padding-right:30px}}

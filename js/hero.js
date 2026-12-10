@@ -42,6 +42,10 @@ export function initHero() {
   const outer = () => 1 + Math.floor(rnd() * (N - 1));
   for (let i = 0; i < 7; i++) spawn(outer());
   let corePulse = 0;
+  // disparos do núcleo até os balões (eles surgem como notificações)
+  const shots = []; let introShots = false, nextPing = 0;
+  const showAll = () => cards.forEach(c => c.classList.add('on'));
+  const ping = el => { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); setTimeout(() => el.classList.remove('ping'), 1000); };
   // montagem da rede: 0 (vazia) a 1 (completa)
   let grow = reduce ? 1 : 0, growing = false;
   const ease = x => 1 - Math.pow(1 - x, 3);
@@ -74,7 +78,7 @@ export function initHero() {
     }
     anchors = cards.filter(c => c.offsetParent !== null && getComputedStyle(c).display !== 'none').map(c => {
       const r = c.getBoundingClientRect();
-      return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+      return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, el: c };
     });
     C = colors();
   }
@@ -98,6 +102,40 @@ export function initHero() {
       ctx.fillStyle = C.sig; ctx.globalAlpha = Math.sin(p * Math.PI) * linkA;
       ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     });
+
+    // disparos: primeiro um para cada balão, depois um de vez em quando
+    if (!introShots && grow > 0.5 && anchors.length) {
+      introShots = true;
+      anchors.forEach((a, i) => shots.push({ i, p: -i * 0.45, first: true }));
+      nextPing = t + 4200;
+    }
+    if (introShots && t > nextPing && anchors.length) {
+      shots.push({ i: Math.floor(Math.random() * anchors.length), p: 0 });
+      nextPing = t + 3200 + Math.random() * 1800;
+    }
+    for (let k = shots.length - 1; k >= 0; k--) {
+      const sh = shots[k], a = anchors[sh.i];
+      sh.p += dt / 520;
+      if (!a) { shots.splice(k, 1); continue; }
+      if (sh.p >= 1) {
+        shots.splice(k, 1);
+        if (sh.first) { a.el.classList.add('on'); }
+        ping(a.el); corePulse = Math.max(corePulse, 0.6);
+        continue;
+      }
+      if (sh.p <= 0) continue;
+      const mx2 = (ox + a.x) / 2 + (sh.i % 2 ? 40 : -40), my2 = (oy + a.y) / 2 - 30;
+      const pos = u => { const q = 1 - u; return [q * q * ox + 2 * q * u * mx2 + u * u * a.x, q * q * oy + 2 * q * u * my2 + u * u * a.y]; };
+      const e = 1 - Math.pow(1 - sh.p, 2), [hx, hy] = pos(e), [tx0, ty0] = pos(Math.max(0, e - 0.22));
+      const gr = ctx.createLinearGradient(tx0, ty0, hx, hy);
+      gr.addColorStop(0, 'rgba(140,140,255,0)'); gr.addColorStop(1, C.sig);
+      ctx.strokeStyle = gr; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tx0, ty0);
+      for (let u = Math.max(0, e - 0.22); u <= e; u += 0.02) { const [x, y] = pos(u); ctx.lineTo(x, y); }
+      ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.shadowColor = C.core; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(hx, hy, 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    }
 
     // halo
     const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 1.5);
@@ -189,8 +227,8 @@ export function initHero() {
     hero.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
   }
   // cartões entram com animação: reposiciona as âncoras depois
-  setTimeout(measure, 1600);
-  const begin = () => { growing = true; if (reduce) grow = 1; start(); if (!running) { grow = 1; frame(0); } };
+  setTimeout(() => { measure(); if (!running) frame(0); }, 1600);
+  const begin = () => { growing = true; if (reduce) { grow = 1; showAll(); } start(); if (!running) { grow = 1; showAll(); frame(0); } setTimeout(showAll, 4000); };
   if (document.documentElement.classList.contains('intro-run')) {
     document.addEventListener('intro:done', begin, { once: true });
     setTimeout(begin, 4200);
