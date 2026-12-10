@@ -5,12 +5,12 @@ export const WA = { number: '5519993899930', display: '(19) 99389-9930' };
 
 export const WA_MSG = {
   geral: 'Olá! Conheci o site da SoftTech e gostaria de saber mais sobre soluções de tecnologia e inteligência artificial para minha empresa.',
-  site: 'Olá! Vim pelo site da SoftTech e tenho interesse em um site ou landing page para minha empresa.',
+  site: 'Olá! Vim pelo site da SoftTech e tenho interesse em um site para minha empresa.',
   ia: 'Olá! Vim pelo site da SoftTech e quero um atendimento com IA para os clientes da minha empresa (WhatsApp, site ou Instagram).',
   whatsapp: 'Olá! Vim pelo site da SoftTech e quero automatizar o atendimento da minha empresa no WhatsApp.',
   automacao: 'Olá! Vim pelo site da SoftTech e quero automatizar tarefas da minha empresa, como lembretes, planilhas e processos internos.',
   logo: 'Olá! Vim pelo site da SoftTech e tenho interesse na criação de um logo para minha empresa.',
-  'sob-medida': 'Olá! Vim pelo site da SoftTech e tenho uma ideia de solução sob medida para minha empresa. Podemos conversar?',
+  'sob-medida': 'Olá! Vim pelo site da SoftTech e quero um sistema próprio para minha empresa. Podemos conversar?',
 };
 
 // Demo A: agente por segmento. Respostas por palavra-chave.
