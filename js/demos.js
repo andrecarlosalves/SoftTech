@@ -1,4 +1,4 @@
-import { SEGMENTS, FALLBACK, JOURNEY, PIPE, PIPE_LOG } from './data.js';
+import { SEGMENTS, FALLBACK, JOURNEY, PIPE, PIPE_LOG, SYS } from './data.js';
 import { track } from './analytics.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,7 +199,58 @@ function initFlow() {
   });
 }
 
+/* ---------- Demo D: sistema sob medida ---------- */
+function initSystem() {
+  const seg = document.getElementById('sys-seg');
+  const kb = document.getElementById('sys-kb');
+  const kpi = document.getElementById('sys-kpi');
+  const btn = document.getElementById('sys-new');
+  if (!seg) return;
+  let cur = 'oficina', orders = [], next = 0, num = 1040;
+
+  function render(flash) {
+    const S = SYS[cur];
+    kpi.replaceChildren(...S.cols.map((c, i) => {
+      const d = el('div', 'kpi'); d.append(el('b', '', String(orders.filter(o => o.col === i).length)), el('span', '', c)); return d;
+    }));
+    kb.replaceChildren(...S.cols.map((c, i) => {
+      const col = el('div', 'kb-col'); col.append(el('p', 'kb-h', c));
+      const list = el('div', 'kb-list');
+      orders.filter(o => o.col === i).forEach(o => {
+        const card = el('div', 'kc' + (o.id === flash ? ' new' : ''));
+        card.append(el('small', '', '#' + o.id), el('b', '', o.t), el('span', '', o.d));
+        if (i < S.cols.length - 1) {
+          const a = el('button', 'kc-go', 'Avançar →'); a.type = 'button';
+          a.setAttribute('aria-label', `Avançar pedido ${o.id} para ${S.cols[i + 1]}`);
+          a.addEventListener('click', () => { o.col++; render(o.id); track('demo_system_move', { segment: cur }); });
+          card.append(a);
+        } else card.append(el('em', 'kc-ok', '✓ Concluído'));
+        list.append(card);
+      });
+      if (!list.children.length) list.append(el('p', 'kb-empty', 'Nenhum pedido'));
+      col.append(list); return col;
+    }));
+  }
+  function add(col = 0) {
+    const it = SYS[cur].items[next++ % SYS[cur].items.length];
+    const o = { id: ++num, t: it[0], d: it[1], col }; orders.push(o); return o;
+  }
+  function setSeg(k) {
+    cur = k; orders = []; next = 0; num = 1040;
+    [...seg.children].forEach(b => b.setAttribute('aria-checked', b.dataset.k === k));
+    add(0); add(0); add(1); add(2);
+    render();
+  }
+  Object.entries(SYS).forEach(([k, v]) => {
+    const b = el('button', '', v.label); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = k;
+    b.addEventListener('click', () => setSeg(k)); seg.append(b);
+  });
+  btn.addEventListener('click', () => { const o = add(0); render(o.id); track('demo_system_new', { segment: cur }); });
+  setSeg('oficina');
+}
+
 export function initDemos() {
+  initSystem();
   const openA = initAgent();
   const openB = initJourney();
   initFlow();

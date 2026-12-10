@@ -114,3 +114,19 @@ export const PIPE_LOG = {
     'E-mail ao cliente e mensagem para o comercial',
   ],
 };
+
+// Demo D: sistema sob medida (quadro de pedidos)
+export const SYS = {
+  oficina: {
+    label: 'Oficina', cols: ['Orçamento', 'Em serviço', 'Pronto para retirar'],
+    items: [['Troca de óleo', 'Gol 2018'], ['Revisão completa', 'HB20 2021'], ['Pastilhas de freio', 'Onix 2020'], ['Alinhamento', 'Corolla 2019'], ['Troca de bateria', 'Uno 2015'], ['Ar-condicionado', 'Civic 2017']],
+  },
+  grafica: {
+    label: 'Gráfica', cols: ['Arte', 'Produção', 'Entregue'],
+    items: [['Cartões de visita', '500 unidades'], ['Banner', '1,2 × 0,8 m'], ['Panfletos', '1.000 unidades'], ['Adesivos', '200 unidades'], ['Cardápios', '50 unidades'], ['Placa de fachada', '2 × 0,6 m']],
+  },
+  assistencia: {
+    label: 'Assistência técnica', cols: ['Recebido', 'Em reparo', 'Pronto'],
+    items: [['Troca de tela', 'Smartphone'], ['Troca de bateria', 'Smartphone'], ['Não liga', 'Notebook'], ['Limpeza interna', 'Videogame'], ['Conector de carga', 'Tablet'], ['Formatação', 'Notebook']],
+  },
+};

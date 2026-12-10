@@ -294,7 +294,7 @@ p{margin:0}
 .quick span.pick{background:#5B5BFF;border-color:#5B5BFF;color:#fff}
 
 /* flow demo */
-#pan-c{grid-template-columns:minmax(0,1fr)}
+#pan-c,#pan-d{grid-template-columns:minmax(0,1fr)}
 .pc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
 .pc-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .seg2{display:flex;padding:3px;border:1px solid var(--line2);border-radius:10px}
@@ -547,3 +547,25 @@ p{margin:0}
  .lg-card{right:4%;bottom:5%;padding:8px 12px 8px 8px;gap:8px}.lg-mark{width:34px;height:34px}.lg-card b{font-size:13px}.lg-card small{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.lg-a,.lg-b,.lg-c{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* Demo D: sistema sob medida */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line2)}
+.kpi b{display:block;font:600 30px/1 var(--disp);color:var(--yel)}
+.kpi span{display:block;margin-top:6px;font-size:13px;color:var(--gray)}
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kb-col{padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);min-height:240px}
+.kb-h{font:600 14px/1 var(--disp);color:var(--gray);margin:4px 4px 12px}
+.kb-list{display:grid;gap:8px}
+.kb-empty{font-size:13px;color:var(--gray);padding:10px 4px}
+.kc{display:grid;gap:2px;padding:12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2)}
+.kc.new{animation:kcIn .5s var(--ease);border-color:var(--yel)}
+@keyframes kcIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.kc small{font-size:11.5px;color:var(--gray)}
+.kc b{font:600 15px/1.25 var(--disp)}
+.kc>span{font-size:13px;color:var(--gray)}
+.kc-go{justify-self:start;margin-top:8px;min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:500 13px/1 var(--text);cursor:pointer;transition:border-color .2s,background .2s}
+.kc-go:hover{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 10%,transparent)}
+.kc-ok{margin-top:8px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ok)}
+:root[data-mode=light] .kpi,:root[data-mode=light] .kb-col{background:#fff}
+@media (max-width:620px){.kb{grid-template-columns:minmax(0,1fr)}.kb-col{min-height:0}.kpi b{font-size:24px}.kpi{padding:10px 12px}}

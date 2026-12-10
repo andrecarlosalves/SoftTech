@@ -222,12 +222,13 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
   <div class="sec-head">
    <p class="eyebrow" data-rv>Demonstrações</p>
    <h2 id="demo-t" data-rv>Não precisa imaginar. Experimente.</h2>
-   <p class="sec-sub" data-rv>Três exemplos ilustrativos para você sentir como funciona.</p>
+   <p class="sec-sub" data-rv>Quatro exemplos ilustrativos para você sentir como funciona.</p>
   </div>
   <div class="tabs" role="tablist" aria-label="Escolha uma demonstração" data-rv>
    <button role="tab" id="tab-a" aria-controls="pan-a" aria-selected="true">Agente de IA</button>
    <button role="tab" id="tab-b" aria-controls="pan-b" aria-selected="false" tabindex="-1">Atendimento no WhatsApp</button>
    <button role="tab" id="tab-c" aria-controls="pan-c" aria-selected="false" tabindex="-1">Automação de processos</button>
+   <button role="tab" id="tab-d" aria-controls="pan-d" aria-selected="false" tabindex="-1">Sistema sob medida</button>
   </div>
 
   <div class="panel" role="tabpanel" id="pan-a" aria-labelledby="tab-a">
@@ -282,6 +283,21 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
    <ol class="pipe" id="pipe"></ol>
    <div class="console" aria-live="polite"><div class="con-h"><span>Registro da execução</span><em id="con-st">aguardando</em></div><ol id="con"></ol></div>
    <p class="badge-demo">Visualização ilustrativa · nenhum dado real</p>
+  </div>
+  <div class="panel" role="tabpanel" id="pan-d" aria-labelledby="tab-d" hidden>
+   <div class="pc-head">
+    <div>
+     <h3>Um sistema feito para a sua operação.</h3>
+     <p>Escolha o negócio, crie pedidos e avance as etapas.</p>
+    </div>
+    <div class="pc-ctl">
+     <div class="seg2" role="radiogroup" aria-label="Tipo de negócio" id="sys-seg"></div>
+     <button class="btn btn-yel" id="sys-new" type="button"><span>+ Novo pedido</span></button>
+    </div>
+   </div>
+   <div class="kpis" id="sys-kpi" aria-live="polite"></div>
+   <div class="kb" id="sys-kb"></div>
+   <p class="badge-demo">Demonstração ilustrativa · dados fictícios</p>
   </div>
  </div>
 </section>
