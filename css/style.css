@@ -751,3 +751,28 @@ html.intro-run .hero,html.intro-run .hero *{animation-play-state:paused!importan
  .kc:hover{transform:translateY(-2px)}
 }
 @media (max-width:620px){.nav.solid .nav-in{height:60px}}
+
+/* ===== Abertura v2 (mais impacto) ===== */
+@property --r{syntax:'<length>';inherits:true;initial-value:0px}
+.intro{--x:50%;--y:50%}
+.intro-cv{position:absolute;inset:0;width:100%;height:100%}
+.intro-in{position:relative}
+.intro-mark{width:clamp(150px,22vw,250px)}
+.intro .in circle{animation-delay:calc(.5s + var(--k)*.07s)}
+.intro .il line{animation-duration:.45s;animation-delay:calc(.72s + var(--k)*.035s)}
+.intro .io{animation:iIgnite .6s cubic-bezier(.3,1.6,.5,1) 1.28s forwards}
+.intro .io-r{animation:iRing .9s var(--ease) 1.34s forwards}
+@keyframes iIgnite{0%{transform:scale(0);filter:none}55%{transform:scale(1.45);filter:drop-shadow(0 0 30px #5B5BFF) drop-shadow(0 0 60px #5B5BFF)}100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(91,91,255,.9))}}
+.intro-w{opacity:1;transform:none;animation:none}
+.intro-w b{display:flex;overflow:hidden;font-size:clamp(30px,3.6vw,44px);padding-bottom:.08em}
+.intro-w b span{display:inline-block;transform:translateY(110%);animation:rise .7s var(--ease) forwards;animation-delay:calc(1.38s + var(--k)*.04s)}
+.intro-w small{opacity:0;letter-spacing:.5em;animation:iTrack .9s var(--ease) 1.6s forwards}
+@keyframes iTrack{to{opacity:1;letter-spacing:.08em}}
+/* saída: o site se abre a partir do nó índigo */
+.intro.out{animation:none;-webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 1px));mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 1px));transition:--r .95s cubic-bezier(.7,0,.2,1);--r:0px}
+.intro.out.open{--r:150vmax}
+.intro.out .intro-in{animation:none}
+.intro-ring{position:absolute;left:var(--x);top:var(--y);width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;border-radius:50%;border:3px solid #5B5BFF;box-shadow:0 0 40px #5B5BFF,inset 0 0 40px #5B5BFF;transform:scale(0);opacity:0;pointer-events:none}
+.intro.open .intro-ring{transform:scale(1);transition:transform .95s cubic-bezier(.7,0,.2,1);animation:iRingOut .95s ease-in forwards}
+@keyframes iRingOut{0%{opacity:1}70%{opacity:.8}100%{opacity:0}}
+@supports not (mask:radial-gradient(circle,red,blue)){.intro.out{animation:iOut .6s ease forwards}}

@@ -26,7 +26,7 @@
 {let m=null;try{m=localStorage.getItem("st-mode")}catch(e){}
 const v=document.documentElement.getAttribute("data-theme");
 document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
-{const d=document.documentElement;try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("st-intro")){d.classList.add("intro-run");setTimeout(()=>d.classList.remove("intro-run"),4000)}}catch(e){}}
+{const d=document.documentElement;try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("st-intro")){d.classList.add("intro-run");setTimeout(()=>d.classList.remove("intro-run"),5500)}}catch(e){}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,9 +36,10 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
 </head>
 <body>
 <div class="intro" id="intro" aria-hidden="true">
+ <canvas class="intro-cv" id="intro-cv"></canvas><span class="intro-ring"></span>
  <div class="intro-in">
   <svg class="intro-mark" viewBox="0 0 512 512"><g transform="translate(-2 0)"><g class="il"><line pathLength="1" style="--k:0" x1="144" y1="190" x2="256" y2="136"/><line pathLength="1" style="--k:1" x1="144" y1="190" x2="256" y2="256"/><line pathLength="1" style="--k:2" x1="144" y1="190" x2="256" y2="376"/><line pathLength="1" style="--k:3" x1="144" y1="322" x2="256" y2="136"/><line pathLength="1" style="--k:4" x1="144" y1="322" x2="256" y2="256"/><line pathLength="1" style="--k:5" x1="144" y1="322" x2="256" y2="376"/><line pathLength="1" style="--k:6" x1="256" y1="136" x2="372" y2="256"/><line pathLength="1" style="--k:7" x1="256" y1="256" x2="372" y2="256"/><line pathLength="1" style="--k:8" x1="256" y1="376" x2="372" y2="256"/></g><g class="in"><circle cx="144" cy="190" r="30" style="--k:0;transform-origin:144px 190px"/><circle cx="144" cy="322" r="30" style="--k:1;transform-origin:144px 322px"/><circle cx="256" cy="136" r="30" style="--k:2;transform-origin:256px 136px"/><circle cx="256" cy="256" r="30" style="--k:3;transform-origin:256px 256px"/><circle cx="256" cy="376" r="30" style="--k:4;transform-origin:256px 376px"/></g><circle class="io-r" cx="372" cy="256" r="42"/><circle class="io" cx="372" cy="256" r="42"/></g></svg>
-  <p class="intro-w"><b>SoftTech</b><small>Soluções em IA</small></p>
+  <p class="intro-w"><b><span style="--k:0">S</span><span style="--k:1">o</span><span style="--k:2">f</span><span style="--k:3">t</span><span style="--k:4">T</span><span style="--k:5">e</span><span style="--k:6">c</span><span style="--k:7">h</span></b><small>Soluções em IA</small></p>
  </div>
 </div>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
