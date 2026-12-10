@@ -99,7 +99,8 @@ const stmt = document.getElementById('statement');
 let words = [];
 if (stmt) {
   const parts = stmt.textContent.trim().split(/\s+/);
-  const hiFrom = parts.length - 3; // "ainda não era possível." fica em amarelo
+  const firstEnd = parts.findIndex(w => w.endsWith('.'));
+  const hiFrom = firstEnd >= 0 && firstEnd < parts.length - 1 ? firstEnd + 1 : parts.length - 3; // segunda frase em destaque
   stmt.setAttribute('aria-label', stmt.textContent.trim());
   stmt.replaceChildren(...parts.flatMap((w, i) => {
     const s = document.createElement('span');

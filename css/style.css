@@ -115,11 +115,36 @@ p{margin:0}
 .statement .w{color:color-mix(in srgb,var(--ink) 22%,transparent);transition:color .4s}
 .statement .w.lit{color:var(--ink)}
 .statement .w.y.lit{color:var(--yel)}
-.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line)}
-.tri>div{padding:28px 28px 0 0}
-.tri>div+div{padding-left:28px;border-left:1px solid var(--line)}
-.tri-n{display:block;font:600 24px/1 var(--disp);margin-bottom:12px}
-.tri p{color:var(--gray);max-width:32ch}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:clamp(48px,6vw,80px)}
+.tri-c{position:relative;padding:26px;border-radius:var(--r2);background:var(--panel);border:1px solid var(--line);transition:border-color .3s,transform .4s var(--ease)}
+.tri-c:hover{border-color:color-mix(in srgb,var(--yel) 55%,var(--line2));transform:translateY(-4px)}
+.tri-i{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin-bottom:22px}
+.tri-i svg{width:46px;height:46px;overflow:visible}
+.tri-k{position:absolute;top:26px;right:26px;font:600 14px/1 var(--disp);color:var(--gray)}
+.tri-n{display:block;font:600 24px/1 var(--disp);margin-bottom:10px}
+.tri p{color:var(--gray);max-width:30ch}
+/* ícone 1: tarefas se riscando */
+.ic-list .ck path{fill:none;stroke:#39C98A;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
+.ic-list .st path{fill:none;stroke:#B9BFCE;stroke-width:3;stroke-linecap:round}
+.in .ic-list .ck path{animation:ckd 6s var(--ease) infinite}
+.in .ic-list .ck path:nth-child(2){animation-delay:.6s}.in .ic-list .ck path:nth-child(3){animation-delay:1.2s}
+@keyframes ckd{0%,4%{stroke-dashoffset:14}14%,85%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:14}}
+/* ícone 2: mensagem com visto ficando azul */
+.ic-msg path.tk1,.ic-msg path.tk2,.ic-msg path.tk0{fill:none;stroke:#C9D1DE;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ic-msg path.tk0{stroke:none}
+.in .ic-msg path.tk1,.in .ic-msg path.tk2{animation:seen 4s infinite}
+.in .ic-msg .dt{animation:pop 4s infinite;transform-origin:35px 11px}
+@keyframes seen{0%,35%{stroke:#C9D1DE}45%,90%{stroke:#53BDEB}100%{stroke:#C9D1DE}}
+@keyframes pop{0%,10%{transform:scale(0)}20%,80%{transform:scale(1)}90%,100%{transform:scale(0)}}
+/* ícone 3: gráfico subindo */
+.ic-chart .b{transform-box:fill-box;transform-origin:50% 100%}
+.in .ic-chart .b{animation:grow 4.5s var(--ease) infinite}
+.in .ic-chart .b2{animation-delay:.2s}.in .ic-chart .b3{animation-delay:.4s}
+.ic-chart .tr{stroke-dasharray:40;stroke-dashoffset:40}
+.in .ic-chart .tr{animation:trd 4.5s var(--ease) infinite .5s}
+@keyframes grow{0%{transform:scaleY(.15)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+@keyframes trd{0%{stroke-dashoffset:40}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:40}}
+:root[data-mode=light] .tri-c{background:#fff}
 
 /* ---------- pillars ---------- */
 .pillars{padding:clamp(72px,9vw,128px) 0;background:var(--navy);border-block:1px solid var(--line)}
@@ -422,8 +447,9 @@ p{margin:0}
  .fl-s{display:none}.fl{gap:8px}.fl-i{width:28px;height:28px;border-radius:8px}.fl-i svg{width:21px;height:21px}
  .hero-ctas .btn{width:100%}
  .scroll-cue{display:none}
- .tri{grid-template-columns:minmax(0,1fr)}
- .tri>div,.tri>div+div{padding:22px 0;border-left:0;border-bottom:1px solid var(--line)}
+ .tri{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,20px);gap:12px;margin-inline:calc(max(5vw,20px)*-1);padding:10px max(5vw,20px) 14px;scrollbar-width:none}
+ .tri::-webkit-scrollbar{display:none}
+ .tri-c{flex:0 0 78%;scroll-snap-align:start}
  .p-vis{aspect-ratio:4/3.4}
  .fn{font-size:11.5px;padding:6px 8px}
  .fn.hub{font-size:12.5px;padding:10px 11px}
@@ -469,3 +495,4 @@ p{margin:0}
  .fl-s{display:block}.fl{max-width:300px}
  .fl-1{left:4%;top:13vw}.fl-2{left:auto;right:4%;top:21vw}.fl-3{left:4%;top:41vw}.fl-4{left:auto;right:4%;top:49vw}
 }
+@media (prefers-reduced-motion:reduce){.ic-list .ck path{stroke-dashoffset:0!important}.ic-msg path.tk1,.ic-msg path.tk2{stroke:#53BDEB!important}.ic-chart .b{transform:none!important}.ic-chart .tr{stroke-dashoffset:0!important}}
