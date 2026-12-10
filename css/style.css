@@ -825,3 +825,8 @@ html:not(.js) .fl{opacity:1;transform:none;filter:none}
  .fl-3 .fl-s{display:none}
  .fl-1{bottom:calc(var(--stage)*.80)}.fl-2{bottom:calc(var(--stage)*.60)}.fl-3{bottom:calc(var(--stage)*.27)}.fl-4{bottom:calc(var(--stage)*.07)}
 }
+/* botão flutuante do WhatsApp: verde original e acima do selo da hospedagem */
+.fab{background:#25D366;color:#fff;border-radius:50%;bottom:88px;box-shadow:0 12px 28px rgba(37,211,102,.35),0 6px 16px rgba(0,0,0,.3)}
+.fab:hover{background:#1EBE5B}
+.fab:focus-visible{outline:2px solid #25D366;outline-offset:3px}
+@media (max-width:620px){.fab{right:14px;bottom:84px}}
