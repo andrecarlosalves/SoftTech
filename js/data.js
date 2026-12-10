@@ -86,34 +86,37 @@ export const JOURNEY = [
   { step: 5, from: 'b', text: 'Tudo certo! Você vai receber um lembrete na quarta à noite. Até lá! 👋' },
 ];
 
-// Demo C: fluxo de processo
+// Demo 03: tarefas automáticas (sem IA, linguagem simples)
 export const PIPE = [
-  { t: 'Novo contato', s: 'Mensagem ou formulário recebido' },
-  { t: 'Identificação', s: 'Dados do cliente reconhecidos' },
-  { t: 'Atendimento inteligente', s: 'Agente entende o pedido' },
-  { t: 'Registro', s: 'Lead salvo no sistema' },
-  { t: 'Agendamento', s: 'Horário reservado na agenda' },
-  { t: 'Notificação', s: 'Equipe e cliente avisados' },
+  { t: 'Cliente marcou um horário', s: 'Sexta, 10h · corte de cabelo' },
+  { t: 'Lembrete enviado', s: '1 dia antes, pelo WhatsApp' },
+  { t: 'Cliente confirmou', s: 'Respondeu "Confirmo!"' },
+  { t: 'Planilha atualizada', s: 'Horário marcado como confirmado' },
+  { t: 'Equipe avisada', s: 'Agenda do dia enviada' },
+  { t: 'Agradecimento enviado', s: 'Depois do atendimento' },
 ];
 
-export const PIPE_LOG = {
-  whatsapp: [
-    'Mensagem recebida no WhatsApp: "Quero um orçamento"',
-    'Contato identificado: Mariana Lopes · cliente novo',
-    'Intenção detectada: orçamento · serviço: limpeza',
-    'Lead registrado na planilha de vendas',
-    'Visita reservada: sexta, 10:00',
-    'Confirmação enviada ao cliente e aviso à equipe',
-  ],
-  site: [
-    'Formulário enviado pelo site: "Contato comercial"',
-    'Contato identificado: Bruno Teixeira · empresa',
-    'Intenção detectada: proposta · prioridade alta',
-    'Lead registrado no CRM com origem "site"',
-    'Reunião reservada: terça, 14:00',
-    'E-mail ao cliente e mensagem para o comercial',
-  ],
+export const PIPE_LOG = [
+  ['Quarta, 14:32', 'Mariana marcou um corte de cabelo para sexta, às 10h.'],
+  ['Quinta, 10:00', 'Mariana recebeu um lembrete no WhatsApp.'],
+  ['Quinta, 10:07', 'Mariana respondeu: "Confirmo!"'],
+  ['Quinta, 10:07', 'A planilha da agenda foi atualizada sozinha.'],
+  ['Sexta, 08:00', 'A equipe recebeu a agenda do dia no celular.'],
+  ['Sexta, 11:30', 'Mariana recebeu uma mensagem de agradecimento.'],
+];
+
+// Demo 01: site e logo
+export const SITE = {
+  clinica: { label: 'Clínica', ic: 'ic-heart', shape: 'circle', h: 'Cuidado de verdade, perto de você.', p: 'Agende sua consulta em poucos cliques.', cta: 'Agendar consulta', menu: ['Especialidades', 'Convênios', 'Contato'], feat: ['Especialidades', 'Convênios aceitos', 'Agendamento online'] },
+  restaurante: { label: 'Restaurante', ic: 'ic-food', shape: 'round', h: 'Sabor que faz você voltar.', p: 'Peça pelo WhatsApp ou reserve sua mesa.', cta: 'Ver cardápio', menu: ['Cardápio', 'Delivery', 'Reservas'], feat: ['Cardápio do dia', 'Delivery', 'Reservas'] },
+  loja: { label: 'Loja', ic: 'ic-bag', shape: 'square', h: 'Novidades toda semana.', p: 'Veja os produtos e compre pelo WhatsApp.', cta: 'Ver produtos', menu: ['Produtos', 'Promoções', 'Contato'], feat: ['Lançamentos', 'Promoções', 'Entrega rápida'] },
+  beleza: { label: 'Salão de beleza', ic: 'ic-spark', shape: 'leaf', h: 'Seu momento de cuidar de você.', p: 'Escolha o serviço e marque seu horário.', cta: 'Marcar horário', menu: ['Serviços', 'Equipe', 'Contato'], feat: ['Cabelo', 'Unhas', 'Estética'] },
+  servicos: { label: 'Serviços', ic: 'ic-tool', shape: 'hex', h: 'Serviço bem feito, do orçamento à entrega.', p: 'Peça seu orçamento sem compromisso.', cta: 'Pedir orçamento', menu: ['Serviços', 'Como funciona', 'Contato'], feat: ['Orçamento rápido', 'Garantia', 'Atendimento ágil'] },
 };
+
+export const SITE_COLORS = [
+  ['Índigo', '#5B5BFF'], ['Verde', '#12A150'], ['Laranja', '#F2711C'], ['Rosa', '#E0457B'], ['Petróleo', '#0F7C8C'], ['Grafite', '#2B2F3A'],
+];
 
 // Demo D: sistema sob medida (quadro de pedidos)
 export const SYS = {

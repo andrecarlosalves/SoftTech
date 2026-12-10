@@ -49,6 +49,11 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
  <symbol id="ic-ai" viewBox="0 0 32 32"><path d="M4 9a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-9l-6 5v-5.3A6 6 0 0 1 4 18Z" fill="#5B5BFF"/><path d="M16 7.5l1.6 4.4 4.4 1.6-4.4 1.6L16 19.5l-1.6-4.4-4.4-1.6 4.4-1.6Z" fill="#fff"/><path d="M26.5 1.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" fill="#FFC93C"/></symbol>
  <symbol id="ic-auto" viewBox="0 0 32 32"><circle cx="14" cy="15" r="9" fill="none" stroke="#8C97AB" stroke-width="5" stroke-dasharray="3.6 3.47"/><circle cx="14" cy="15" r="7.5" fill="#B9C2D3"/><circle cx="14" cy="15" r="3" fill="#0E0F2A"/><path d="M24.5 13 19 22h4l-1.5 8 6.5-10h-4.2l1.7-7Z" fill="#FF8A00"/></symbol>
  <symbol id="ic-puz" viewBox="0 0 32 32"><path d="M5 10h6a3.2 3.2 0 1 1 6.4 0H24v6.2a3.2 3.2 0 1 1 0 6.4V29h-6.6a3.2 3.2 0 1 0-6.4 0H5v-6.4a3.2 3.2 0 1 0 0-6.4Z" fill="#39C98A"/><path d="M5 10h6a3.2 3.2 0 1 1 6.4 0H24v3H5Z" fill="#fff" opacity=".18"/></symbol>
+ <symbol id="ic-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/></symbol>
+ <symbol id="ic-food" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7v3h3"/></symbol>
+ <symbol id="ic-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l-1 13H6L5 8Z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 10V7a3 3 0 0 1 6 0v3"/></symbol>
+ <symbol id="ic-spark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/></symbol>
+ <symbol id="ic-tool" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M14.5 6.5a4 4 0 0 1 5-3.5l-2.5 2.5.5 2 2 .5L22 5.5a4 4 0 0 1-5.4 4.9L8 19a2 2 0 1 1-3-3l8.6-8.6a4 4 0 0 1 .9-.9Z"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
 </svg>
 
@@ -125,7 +130,7 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <h3>Site e Logo</h3>
     <p class="p-lead">Sua empresa bem apresentada na internet.</p>
     <ul class="p-list"><li>Site da empresa</li><li>Página para divulgar um produto ou promoção</li><li>Aparecer no Google</li><li class="p-logo">Criação de logo <em>também avulso</em></li></ul>
-    <a class="p-link" data-wa="site" href="#contato">Quero um site ou logo<svg class="ar"><use href="#i-arrow"/></svg></a>
+    <div class="p-acts"><a class="p-link" data-wa="site" href="#contato">Quero um site ou logo<svg class="ar"><use href="#i-arrow"/></svg></a><a class="p-try" href="#demonstracoes" data-tab="tab-s">Experimente<svg class="ar"><use href="#i-arrow"/></svg></a></div>
    </div>
    <div class="p-vis vis-web" aria-hidden="true">
     <div class="bw">
@@ -149,7 +154,7 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <h3>Atendimento com IA</h3>
     <p class="p-lead">Um assistente que responde seus clientes 24h, como alguém da equipe.</p>
     <ul class="p-list"><li>Responde no WhatsApp, site e Instagram</li><li>Marca horários e passa orçamentos</li><li>Chama você quando precisa de uma pessoa</li></ul>
-    <a class="p-link" data-wa="ia" href="#contato">Quero um atendimento com IA<svg class="ar"><use href="#i-arrow"/></svg></a>
+    <div class="p-acts"><a class="p-link" data-wa="ia" href="#contato">Quero um atendimento com IA<svg class="ar"><use href="#i-arrow"/></svg></a><a class="p-try" href="#demonstracoes" data-tab="tab-a">Experimente<svg class="ar"><use href="#i-arrow"/></svg></a></div>
    </div>
    <div class="p-vis vis-ai" aria-hidden="true">
     <div class="ag">
@@ -170,7 +175,7 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <h3>Tarefas automáticas</h3>
     <p class="p-lead">O que é repetitivo passa a acontecer sozinho.</p>
     <ul class="p-list"><li>Lembretes e confirmações para clientes</li><li>Planilhas que se preenchem sozinhas</li><li>Avisos automáticos para a equipe</li></ul>
-    <a class="p-link" data-wa="automacao" href="#contato">Quero automatizar tarefas<svg class="ar"><use href="#i-arrow"/></svg></a>
+    <div class="p-acts"><a class="p-link" data-wa="automacao" href="#contato">Quero automatizar tarefas<svg class="ar"><use href="#i-arrow"/></svg></a><a class="p-try" href="#demonstracoes" data-tab="tab-c">Experimente<svg class="ar"><use href="#i-arrow"/></svg></a></div>
    </div>
    <div class="p-vis vis-flow" aria-hidden="true">
     <svg viewBox="0 0 520 340" class="flow-svg">
@@ -202,7 +207,7 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
     <h3>Sistema próprio</h3>
     <p class="p-lead">Criamos o sistema do jeito que sua empresa trabalha.</p>
     <ul class="p-list"><li>Controle de pedidos, clientes ou estoque</li><li>Liga os programas que você já usa</li><li>Acesso pelo celular e computador</li></ul>
-    <a class="p-link" data-wa="sob-medida" href="#contato">Quero um sistema próprio<svg class="ar"><use href="#i-arrow"/></svg></a>
+    <div class="p-acts"><a class="p-link" data-wa="sob-medida" href="#contato">Quero um sistema próprio<svg class="ar"><use href="#i-arrow"/></svg></a><a class="p-try" href="#demonstracoes" data-tab="tab-d">Experimente<svg class="ar"><use href="#i-arrow"/></svg></a></div>
    </div>
    <div class="p-vis vis-sys" aria-hidden="true">
     <div class="sys">
@@ -226,67 +231,106 @@ document.documentElement.dataset.mode=m||(v==="light"||v==="dark"?v:"dark");}
   <div class="sec-head">
    <p class="eyebrow" data-rv>Demonstrações</p>
    <h2 id="demo-t" data-rv>Não precisa imaginar. Experimente.</h2>
-   <p class="sec-sub" data-rv>Quatro exemplos ilustrativos para você sentir como funciona.</p>
+   <p class="sec-sub" data-rv>Um exemplo para cada frente, para você sentir como funciona.</p>
   </div>
   <div class="tabs" role="tablist" aria-label="Escolha uma demonstração" data-rv>
-   <button role="tab" id="tab-a" aria-controls="pan-a" aria-selected="true">Atendimento com IA</button>
-   <button role="tab" id="tab-b" aria-controls="pan-b" aria-selected="false" tabindex="-1">Atendimento no WhatsApp</button>
-   <button role="tab" id="tab-c" aria-controls="pan-c" aria-selected="false" tabindex="-1">Tarefas automáticas</button>
-   <button role="tab" id="tab-d" aria-controls="pan-d" aria-selected="false" tabindex="-1">Sistema próprio</button>
+   <button role="tab" id="tab-s" aria-controls="pan-s" aria-selected="true"><span class="tn">01</span>Site e Logo</button>
+   <button role="tab" id="tab-a" aria-controls="pan-a" aria-selected="false" tabindex="-1"><span class="tn">02</span>Atendimento com IA</button>
+   <button role="tab" id="tab-c" aria-controls="pan-c" aria-selected="false" tabindex="-1"><span class="tn">03</span>Tarefas automáticas</button>
+   <button role="tab" id="tab-d" aria-controls="pan-d" aria-selected="false" tabindex="-1"><span class="tn">04</span>Sistema próprio</button>
   </div>
 
-  <div class="panel" role="tabpanel" id="pan-a" aria-labelledby="tab-a">
-   <div class="pa-side">
-    <h3>Converse com um agente de atendimento.</h3>
-    <p>Escolha um segmento e pergunte como um cliente faria.</p>
-    <div class="segs" id="segs" role="radiogroup" aria-label="Segmento"></div>
-    <p class="badge-demo">Demonstração ilustrativa · respostas pré-configuradas, sem IA real</p>
+  <div class="panel" role="tabpanel" id="pan-s" aria-labelledby="tab-s">
+   <div class="ps-side">
+    <h3>Veja sua empresa com cara nova.</h3>
+    <p>Digite o nome, escolha o ramo e uma cor.</p>
+    <label class="ps-lb" for="ps-name">Nome da empresa</label>
+    <input class="ps-in" id="ps-name" type="text" maxlength="24" autocomplete="off" placeholder="Ex.: Bella Vista" value="Bella Vista">
+    <p class="ps-lb" id="ps-r-l">Ramo</p>
+    <div class="ps-chips" id="ps-ramo" role="radiogroup" aria-labelledby="ps-r-l"></div>
+    <p class="ps-lb" id="ps-c-l">Cor</p>
+    <div class="ps-sw" id="ps-cor" role="radiogroup" aria-labelledby="ps-c-l"></div>
+    <p class="badge-demo">Prévia ilustrativa · o site e o logo de verdade são feitos sob medida</p>
    </div>
-   <div class="chatbox">
-    <div class="cb-h"><span class="cb-av"><svg><use href="#logo"/></svg></span><span><b id="cb-name">Clínica</b><small>Agente demonstrativo</small></span></div>
-    <div class="cb-log" id="cb-log" aria-live="polite"></div>
-    <div class="cb-sug" id="cb-sug"></div>
-    <form class="cb-in" id="cb-form"><label class="sr" for="cb-msg">Sua mensagem</label><input id="cb-msg" type="text" maxlength="200" autocomplete="off" placeholder="Escreva sua pergunta"><button type="submit" aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+   <div class="ps-out" id="ps-out">
+    <div class="sp" aria-label="Prévia do site">
+     <div class="bw-bar"><i></i><i></i><i></i><span id="sp-url">bellavista.com.br</span></div>
+     <div class="sp-body">
+      <div class="sp-nav"><span class="sp-logo" id="sp-logo"></span><span class="sp-menu" id="sp-menu"></span><span class="sp-btn sp-sm" id="sp-wa">WhatsApp</span></div>
+      <div class="sp-hero">
+       <div><h4 id="sp-h"></h4><p id="sp-p"></p><span class="sp-btn" id="sp-cta"></span></div>
+       <div class="sp-img" id="sp-img" aria-hidden="true"><svg viewBox="0 0 24 24"><use id="sp-ic" href="#ic-web"/></svg></div>
+      </div>
+      <div class="sp-feat" id="sp-feat"></div>
+     </div>
+    </div>
+    <div class="sp-logos" aria-label="Logo em fundo claro e escuro">
+     <div class="sp-lg light" id="sp-lg1"></div>
+     <div class="sp-lg dark" id="sp-lg2"></div>
+    </div>
    </div>
   </div>
 
-  <div class="panel" role="tabpanel" id="pan-b" aria-labelledby="tab-b" hidden>
-   <div class="pb-side">
-    <h3>Uma jornada completa no WhatsApp.</h3>
-    <ol class="journey" id="journey">
-     <li>Cliente inicia a conversa</li>
-     <li>Agente entende o pedido</li>
-     <li>Agente tira as dúvidas</li>
-     <li>Agente coleta os dados</li>
-     <li>Agente agenda</li>
-     <li>Cliente recebe a confirmação</li>
-    </ol>
-    <button class="btn btn-line" id="wa-play" type="button"><svg class="pl"><use href="#i-play"/></svg><span>Reproduzir jornada</span></button>
-    <p class="badge-demo">Simulação visual · sem WhatsApp real</p>
+  <div class="panel" role="tabpanel" id="pan-a" aria-labelledby="tab-a" hidden>
+   <div class="pc-head">
+    <div>
+     <h3>Um atendente que nunca deixa o cliente esperando.</h3>
+     <p>Converse você mesmo ou assista a uma conversa completa.</p>
+    </div>
+    <div class="pc-ctl">
+     <div class="seg2" role="radiogroup" aria-label="Tipo de demonstração" id="at-mode">
+      <button type="button" role="radio" aria-checked="true" data-m="chat">Converse você mesmo</button>
+      <button type="button" role="radio" aria-checked="false" data-m="wa">Veja no WhatsApp</button>
+     </div>
+    </div>
    </div>
-   <div class="phone">
-    <div class="ph-top"><span class="cb-av"><svg><use href="#logo"/></svg></span><span><b>Studio Aurora</b><small id="wa-status">online</small></span></div>
-    <div class="ph-log" id="wa-log" aria-live="polite"></div>
+   <div class="sub" id="sub-chat">
+    <div class="pa-side">
+     <p class="sub-t">Escolha um ramo e pergunte como um cliente faria.</p>
+     <div class="segs" id="segs" role="radiogroup" aria-label="Ramo"></div>
+     <p class="badge-demo">Demonstração ilustrativa · respostas prontas, sem IA real</p>
+    </div>
+    <div class="chatbox">
+     <div class="cb-h"><span class="cb-av"><svg><use href="#logo"/></svg></span><span><b id="cb-name">Clínica</b><small>Atendente de demonstração</small></span></div>
+     <div class="cb-log" id="cb-log" aria-live="polite"></div>
+     <div class="cb-sug" id="cb-sug"></div>
+     <form class="cb-in" id="cb-form"><label class="sr" for="cb-msg">Sua mensagem</label><input id="cb-msg" type="text" maxlength="200" autocomplete="off" placeholder="Escreva sua pergunta"><button type="submit" aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+    </div>
+   </div>
+   <div class="sub" id="sub-wa" hidden>
+    <div class="pb-side">
+     <p class="sub-t">Um cliente marca um horário pelo WhatsApp, sem ninguém da equipe.</p>
+     <ol class="journey" id="journey">
+      <li>Cliente manda mensagem</li>
+      <li>A IA entende o pedido</li>
+      <li>Tira as dúvidas</li>
+      <li>Pede os dados</li>
+      <li>Marca o horário</li>
+      <li>Cliente recebe a confirmação</li>
+     </ol>
+     <button class="btn btn-line" id="wa-play" type="button"><svg class="pl"><use href="#i-play"/></svg><span>Ver de novo</span></button>
+     <p class="badge-demo">Simulação ilustrativa · sem WhatsApp real</p>
+    </div>
+    <div class="phone">
+     <div class="ph-top"><span class="cb-av"><svg><use href="#logo"/></svg></span><span><b>Studio Aurora</b><small id="wa-status">online</small></span></div>
+     <div class="ph-log" id="wa-log" aria-live="polite"></div>
+    </div>
    </div>
   </div>
 
   <div class="panel" role="tabpanel" id="pan-c" aria-labelledby="tab-c" hidden>
    <div class="pc-head">
     <div>
-     <h3>Um fluxo automático, passo a passo.</h3>
-     <p>Escolha a origem do contato e execute.</p>
+     <h3>Tarefas que acontecem sozinhas.</h3>
+     <p>Veja tudo o que acontece depois que um cliente marca um horário.</p>
     </div>
     <div class="pc-ctl">
-     <div class="seg2" role="radiogroup" aria-label="Origem do contato">
-      <button type="button" role="radio" aria-checked="true" data-src="whatsapp">Mensagem no WhatsApp</button>
-      <button type="button" role="radio" aria-checked="false" data-src="site">Formulário do site</button>
-     </div>
-     <button class="btn btn-yel" id="flow-run" type="button"><svg class="pl"><use href="#i-play"/></svg><span>Executar fluxo</span></button>
+     <button class="btn btn-yel" id="flow-run" type="button"><svg class="pl"><use href="#i-play"/></svg><span>Ver acontecer</span></button>
     </div>
    </div>
    <ol class="pipe" id="pipe"></ol>
-   <div class="console" aria-live="polite"><div class="con-h"><span>Registro da execução</span><em id="con-st">aguardando</em></div><ol id="con"></ol></div>
-   <p class="badge-demo">Visualização ilustrativa · nenhum dado real</p>
+   <div class="console" aria-live="polite"><div class="con-h"><span>O que aconteceu</span><em id="con-st">esperando</em></div><ol id="con"></ol></div>
+   <p class="badge-demo">Simulação ilustrativa · nenhum dado real</p>
   </div>
   <div class="panel" role="tabpanel" id="pan-d" aria-labelledby="tab-d" hidden>
    <div class="pc-head">
