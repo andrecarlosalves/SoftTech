@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "softtech-site"
+  },
+  "targets": {
+    "softtech-site": {
+      "hosting": {
+        "site": ["softtech-site"],
+        "admin": ["softtech-admin"]
+      }
+    }
   }
 }

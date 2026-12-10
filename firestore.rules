@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Regras do banco do Painel SoftTech (admin.iasofttech.com.br).
+// Só quem tem um documento em admins/{uid} lê ou grava dados.
+// O documento admins/{uid} é criado À MÃO no Console do Firebase; ninguém consegue criá-lo pelo painel.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Cada pessoa logada só pode conferir se ela mesma é admin.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{col}/{id} {
+      allow read, write: if isAdmin() && col in ['clientes', 'servicos', 'cobrancas', 'historico'];
+    }
+  }
+}

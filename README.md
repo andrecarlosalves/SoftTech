@@ -17,6 +17,8 @@ js/analytics.js     dataLayer para GTM/GA4 (sem IDs configurados)
 assets/             Símbolo do logo e imagem de compartilhamento (og.png)
 marca/              Logo final em SVG e PNG (fundo claro, escuro e transparente)
 robots.txt, sitemap.xml
+admin/              Painel de gestão de clientes (admin.iasofttech.com.br), ver docs/painel-admin.md
+firestore.rules     Regras de segurança do banco do painel
 ```
 
 ## Como rodar
@@ -30,7 +32,8 @@ python3 -m http.server 8000
 
 ## Publicação
 
-Pode ser hospedado em qualquer serviço de site estático (Netlify, Vercel, GitHub Pages). Basta apontar para a raiz do repositório e configurar o domínio `www.iasofttech.com.br`.
+Firebase Hosting, projeto `softtech-site`, com dois sites: o site público (raiz do repositório) e o painel (`admin/`).
+Cada merge na `main` publica os dois pelo GitHub Actions. Alterações vão primeiro para a branch `develop`.
 
 ## Identidade visual
 
