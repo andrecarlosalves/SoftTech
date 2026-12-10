@@ -40,7 +40,8 @@ export function initHero() {
     W = b.width; H = b.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (W > 920) {
+    const stacked = W <= 920 || matchMedia('(max-width:1200px) and (orientation:portrait)').matches;
+    if (!stacked) {
       cx = W * 0.69; cy = H * 0.36; R = Math.min(W, H) * 0.19;
     } else {
       const top = heroIn ? heroIn.offsetTop : H * 0.45;

@@ -462,3 +462,10 @@ p{margin:0}
 .p-vis.vis-ai{aspect-ratio:auto}
 @media (min-width:921px) and (orientation:portrait){.hero{min-height:max(680px,min(100svh,80vw))}}
 @media (min-width:921px) and (max-width:1200px){.fl-s{display:none}.fl{max-width:228px}.fl-1{left:47%}.fl-3{left:50%}}
+/* Telas grandes em pé (tablet grande, celular em "modo computador"): layout empilhado */
+@media (min-width:921px) and (max-width:1200px) and (orientation:portrait){
+ .hero{justify-content:flex-start;padding-top:110px;min-height:auto}
+ .hero-in{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:min(60vw,640px)}
+ .fl-s{display:block}.fl{max-width:300px}
+ .fl-1{left:4%;top:13vw}.fl-2{left:auto;right:4%;top:21vw}.fl-3{left:4%;top:41vw}.fl-4{left:auto;right:4%;top:49vw}
+}
