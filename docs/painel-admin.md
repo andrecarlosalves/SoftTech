@@ -8,7 +8,7 @@ O código fica em `admin/` e é publicado como um **segundo site** dentro do mes
 | Parte | Onde |
 | --- | --- |
 | Telas | `admin/index.html`, `admin/css/admin.css`, `admin/js/app.js` |
-| Dados | Cloud Firestore, coleções `clientes`, `servicos`, `cobrancas`, `historico` |
+| Dados | Cloud Firestore, coleções `clientes`, `servicos`, `cobrancas`, `historico`, `config` (chave Pix) |
 | Login | Firebase Authentication com Google |
 | Quem pode entrar | Só contas com documento em `admins/{uid}` (regras em `firestore.rules`) |
 | Configuração do Firebase | `admin/js/config.js` (valores públicos, não são senha) |
@@ -32,6 +32,12 @@ Tudo em https://console.firebase.google.com, projeto **SoftTech-Site**.
    No Firestore → *Iniciar coleção* → ID da coleção `admins` → ID do documento = esse ID → campo `nome` (texto) = seu nome → Salvar. Recarregue o painel.
 7. **Endereço próprio.** Hosting → site `softtech-admin` → *Adicionar domínio personalizado* → `admin.iasofttech.com.br`.
    Criar no registro.br (DNS) os registros que o Firebase mostrar.
+
+## Recursos automáticos
+
+- **Mensalidades:** no primeiro acesso de cada mês, o painel cria as cobranças das mensalidades ativas (serviços "Entregue" ou "Em manutenção").
+- **Pix:** com a chave cadastrada em Ajustes, cada cobrança gera QR Code e Pix copia e cola (padrão BR Code do Banco Central), que também vai na mensagem de cobrança pelo WhatsApp.
+- **Previsão:** a tela Início soma as cobranças já lançadas e as mensalidades previstas dos próximos 6 meses.
 
 ## Segurança
 

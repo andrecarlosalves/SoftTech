@@ -30,6 +30,27 @@ const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
 const debounce = (fn, ms = 150) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const waLink = (phone, text) => { let d = String(phone || "").replace(/\D/g, ""); if (d && d.length <= 11) d = "55" + d; return d ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : ""; };
 
+/* ---------- Pix (BR Code estático, padrão do Banco Central) ---------- */
+const pixCfg = () => S.db.config.find(x => x.id === "pix" && x.chave);
+const plain = (t, n) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 .,-]/g, "").trim().toUpperCase().slice(0, n);
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) { crc ^= str.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1; crc &= 0xFFFF; }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function pixPayload({ chave, nome, cidade }, valor, txid) {
+  const f = (id, v) => id + String(v.length).padStart(2, "0") + v;
+  const tx = String(txid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  const body = f("00", "01") + f("26", f("00", "br.gov.bcb.pix") + f("01", chave.trim())) + f("52", "0000") + f("53", "986") +
+    (Number(valor) > 0 ? f("54", Number(valor).toFixed(2)) : "") + f("58", "BR") + f("59", plain(nome, 25) || "SOFTTECH") + f("60", plain(cidade, 15) || "SAO PAULO") + f("62", f("05", tx)) + "6304";
+  return body + crc16(body);
+}
+function qrSvg(text) {
+  if (typeof qrcode !== "function") return "";
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 5, margin: 3, scalable: true });
+}
+
 const ICON = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6"/>',
@@ -44,7 +65,8 @@ const ICON = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   out: '<path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
-  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  pix: '<path d="M12 2.5l4 4-4 4-4-4zM12 13.5l4 4-4 4-4-4zM2.5 12l4-4 4 4-4 4zM13.5 12l4-4 4 4-4 4z"/>'
 };
 const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -205,14 +227,37 @@ async function markPaid(id) {
 /* =================== mensalidades =================== */
 function pendingMonthly(y, m) {
   const ym = `${y}-${String(m + 1).padStart(2, "0")}`;
-  return S.live("servicos").filter(s => RECORRENTE.includes(s.status) && Number(s.mensalidade) > 0 && cliente(s.clienteId)?.status !== "inativo")
-    .filter(s => !S.live("cobrancas").some(c => c.servicoId === s.id && c.tipo === "mensalidade" && (c.vencimento || "").startsWith(ym)))
+  return S.live("servicos").filter(s => RECORRENTE.includes(s.status) && Number(s.mensalidade) > 0 && cliente(s.clienteId)?.status !== "inativo" && (s.inicio || "") <= `${ym}-31`)
+    .filter(s => !S.db.cobrancas.some(c => c.servicoId === s.id && c.tipo === "mensalidade" && (c.vencimento || "").startsWith(ym)))
     .map(s => ({ s, venc: `${ym}-${String(Math.min(Number(s.diaVencimento) || 10, 28)).padStart(2, "0")}` }));
 }
-async function generateMonthly() {
+async function generateMonthly(auto = false) {
   const n = new Date(), list = pendingMonthly(n.getFullYear(), n.getMonth());
+  if (auto && !list.length) return;
   for (const { s, venc } of list) await saveCobranca({ clienteId: s.clienteId, servicoId: s.id, tipo: "mensalidade", descricao: `Mensalidade ${monthName(n.getFullYear(), n.getMonth())}/${n.getFullYear()} · ${s.titulo}`, valor: Number(s.mensalidade), vencimento: venc, forma: "pix", pagoEm: "", status: "aberta" });
-  render(); toast(`${list.length} mensalidade(s) gerada(s)`);
+  render(); toast(auto ? `${list.length} mensalidade(s) de ${monthName(n.getFullYear(), n.getMonth())} geradas automaticamente` : `${list.length} mensalidade(s) gerada(s)`);
+}
+
+/* =================== previsão =================== */
+// Próximos 6 meses: o que já está lançado (cobranças em aberto) + mensalidades que ainda vão ser geradas
+function forecast() {
+  const n = new Date(), t = today();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(n.getFullYear(), n.getMonth() + i, 1), ym = iso(d).slice(0, 7);
+    const lanc = S.live("cobrancas").filter(c => cobStatus(c) === "aberta" && (c.vencimento || "").startsWith(ym) && c.vencimento >= t).reduce((s, c) => s + Number(c.valor), 0);
+    const prev = i === 0 ? 0 : pendingMonthly(d.getFullYear(), d.getMonth()).reduce((s, x) => s + Number(x.s.mensalidade), 0);
+    return { label: monthName(d.getFullYear(), d.getMonth()), a: lanc, b: prev };
+  });
+}
+function stackChart(series) {
+  const W = 640, H = 200, pad = 40, max = Math.max(1, ...series.map(s => s.a + s.b)), bw = (W - pad) / series.length, sc = v => (H - 30) * v / max;
+  return `<svg viewBox="0 0 ${W} ${H + 24}" class="chart" role="img" aria-label="Previsão de recebimentos nos próximos 6 meses">
+    ${series.map((s, i) => { const x = pad + i * bw + bw * .2, w = bw * .6, ha = sc(s.a), hb = sc(s.b), tot = s.a + s.b;
+      return `<g><title>${s.label}: ${brl(s.a)} lançado + ${brl(s.b)} de mensalidades previstas</title>
+      <rect x="${x}" y="${H - ha}" width="${w}" height="${ha}" class="bar cur"/><rect x="${x}" y="${H - ha - hb}" width="${w}" height="${hb}" class="bar prev"/>
+      ${tot ? `<text x="${x + w / 2}" y="${H - ha - hb - 8}" class="ax c v">${axis(tot)}</text>` : ""}<text x="${x + w / 2}" y="${H + 18}" class="ax c">${s.label}</text></g>`; }).join("")}
+    <line x1="${pad}" x2="${W}" y1="${H}" y2="${H}" class="base"/></svg>
+    <div class="legend"><span><i class="cur"></i>Cobranças já lançadas</span><span><i class="prev"></i>Mensalidades previstas</span></div>`;
 }
 
 /* =================== componentes =================== */
@@ -231,17 +276,25 @@ function delta(cur, prev) {
   return `<span class="${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</span> vs. período anterior (${brlShort(prev)})`;
 }
 
+function cobMsg(c) {
+  const cl = cliente(c.clienteId), pix = pixCfg();
+  return `Olá, ${cl?.nome?.split(" ")[0] || ""}! Tudo bem? Passando para lembrar da cobrança "${c.descricao}" no valor de ${brl(c.valor)}, com vencimento em ${fdate(c.vencimento)}.` +
+    (pix ? `\n\nPara pagar com Pix, copie o código abaixo e cole no app do seu banco, em "Pix copia e cola":\n\n${pixPayload(pix, c.valor, c.id)}` : "") +
+    `\n\nQualquer dúvida, estou à disposição.\nSoftTech • Soluções em IA`;
+}
+
 function cobTable(list, { showCli = true } = {}) {
   if (!list.length) return empty("Nenhuma cobrança aqui.");
   return `<div class="tbl"><table><thead><tr>${showCli ? "<th>Cliente</th>" : ""}<th>Descrição</th><th>Vencimento</th><th>Pago em</th><th class="r">Valor</th><th>Situação</th><th></th></tr></thead><tbody>
   ${list.map(c => {
     const st = cobStatus(c), cl = cliente(c.clienteId);
-    const msg = `Olá, ${cl?.nome?.split(" ")[0] || ""}! Tudo bem? Passando para lembrar da cobrança "${c.descricao}" no valor de ${brl(c.valor)}, com vencimento em ${fdate(c.vencimento)}. Qualquer dúvida, estou à disposição. SoftTech • Soluções em IA`;
+    const msg = cobMsg(c);
     const wa = (st === "aberta" || st === "atrasada") ? waLink(cl?.whatsapp, msg) : "";
     return `<tr>${showCli ? `<td><a href="#/cliente/${c.clienteId}">${esc(cliName(c.clienteId))}</a></td>` : ""}
       <td><span class="t">${esc(c.descricao)}</span><span class="muted small">${esc(TIPO_COB[c.tipo] || "")}${c.forma ? " · " + esc(FORMAS[c.forma] || c.forma) : ""}</span></td>
       <td>${fdate(c.vencimento)}</td><td>${fdate(c.pagoEm)}</td><td class="r num">${brl(c.valor)}</td><td>${cobBadge(c)}</td>
       <td class="acts">${st === "aberta" || st === "atrasada" ? `<button class="ibtn sm" data-act="pay" data-id="${c.id}" title="Marcar como pago" aria-label="Marcar como pago">${ic("check")}</button>` : ""}
+        ${st === "aberta" || st === "atrasada" ? `<button class="ibtn sm" data-act="pix" data-id="${c.id}" title="Pix (QR Code e copia e cola)" aria-label="Pix">${ic("pix")}</button>` : ""}
         ${wa ? `<a class="ibtn sm" href="${wa}" target="_blank" rel="noopener" title="Cobrar pelo WhatsApp" aria-label="Cobrar pelo WhatsApp">${ic("wa")}</a>` : ""}
         <button class="ibtn sm" data-act="editCob" data-id="${c.id}" title="Editar" aria-label="Editar">${ic("edit")}</button></td></tr>`;
   }).join("")}</tbody></table></div>`;
@@ -271,12 +324,11 @@ V.inicio = () => {
   const porFrente = Object.entries(FRENTES).map(([k, name]) => ({ name, v: cobs.filter(c => cobStatus(c) === "paga" && inR(c.pagoEm, r) && servico(c.servicoId)?.frente === k).reduce((s, c) => s + Number(c.valor), 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const maxF = Math.max(1, ...porFrente.map(x => x.v));
   const soon = cobs.filter(c => cobStatus(c) === "aberta" && c.vencimento >= t && c.vencimento <= iso(new Date(Date.now() + 15 * 864e5))).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-  const pend = pendingMonthly(n.getFullYear(), n.getMonth());
+  const fc = forecast(), fcTot = fc.reduce((t, x) => t + x.a + x.b, 0);
   const top = Object.values(cobs.filter(c => cobStatus(c) === "paga" && inR(c.pagoEm, r)).reduce((acc, c) => { (acc[c.clienteId] ||= { id: c.clienteId, v: 0 }).v += Number(c.valor); return acc; }, {})).sort((a, b) => b.v - a.v).slice(0, 5);
   const andamento = S.live("servicos").filter(s => s.status === "andamento" || s.status === "proposta");
 
   return `<div class="head"><div><h1>Olá${S.currentUser()?.displayName && !DEMO ? ", " + esc(S.currentUser().displayName.split(" ")[0]) : ""}</h1><p class="muted">${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p></div>${periodBar()}</div>
-  ${pend.length ? `<div class="alert">${pend.length} mensalidade(s) deste mês ainda não foram geradas. <button class="btn sm primary" data-act="genMonthly">Gerar agora</button></div>` : ""}
   <section class="kpis">
     ${kpi(`Recebido · ${PERIODS[state.period]}`, brl(rec), prev !== null ? delta(rec, prev) : "", "hero")}
     ${kpi("A receber no período", brl(open.reduce((s, c) => s + Number(c.valor), 0)), `${open.length} cobrança(s) em aberto`)}
@@ -292,6 +344,11 @@ V.inicio = () => {
       <h2 class="mt">Clientes que mais pagaram</h2>
       ${top.length ? `<ol class="rank">${top.map(x => `<li><a href="#/cliente/${x.id}">${esc(cliName(x.id))}</a><b>${brl(x.v)}</b></li>`).join("")}</ol>` : empty("—")}
     </div>
+  </section>
+  <section class="cols">
+    <div class="card span2"><h2>Previsão de recebimentos</h2><p class="muted small">Próximos 6 meses: ${brl(fcTot)} esperados, se todos pagarem em dia</p>${stackChart(fc)}</div>
+    <div class="card"><h2>Mensalidades</h2><p class="muted small">Geradas automaticamente no começo de cada mês</p>
+      <dl class="dl"><div><dt>Por mês</dt><dd><b>${brl(mrr())}</b></dd></div><div><dt>Por ano</dt><dd>${brl(mrr() * 12)}</dd></div><div><dt>Contratos</dt><dd>${S.live("servicos").filter(s => RECORRENTE.includes(s.status) && Number(s.mensalidade) > 0).length} ativos</dd></div></dl></div>
   </section>
   <section class="cols">
     <div class="card span2"><h2>Atrasadas</h2>${cobTable(late.sort((a, b) => a.vencimento.localeCompare(b.vencimento)))}
@@ -407,6 +464,8 @@ V.config = () => {
     <div class="card"><h2>Conta</h2>${DEMO ? `<p>Você está no <b>modo demonstração</b>. Os dados são fictícios e ficam só neste navegador.</p><button class="btn ghost sm mt" data-act="resetDemo">Restaurar dados de exemplo</button>` :
       `<dl class="dl"><div><dt>Nome</dt><dd>${esc(u?.displayName)}</dd></div><div><dt>Login</dt><dd>${esc(u?.email)}</dd></div><div><dt>ID do usuário</dt><dd><code>${esc(u?.uid)}</code></dd></div></dl>`}
       <button class="btn ghost sm mt" data-act="logout">${ic("out")} Sair</button></div>
+    <div class="card"><h2>Pix</h2>${pixCfg() ? `<dl class="dl"><div><dt>Chave</dt><dd>${esc(pixCfg().chave)}</dd></div><div><dt>Nome</dt><dd>${esc(pixCfg().nome)}</dd></div><div><dt>Cidade</dt><dd>${esc(pixCfg().cidade)}</dd></div></dl>` : `<p class="muted">Cadastre sua chave para gerar QR Code e Pix copia e cola em cada cobrança.</p>`}
+      <button class="btn ${pixCfg() ? "ghost" : "primary"} sm mt" data-act="editPix">${pixCfg() ? "Alterar" : "Cadastrar chave Pix"}</button></div>
     <div class="card"><h2>Backup</h2><p class="muted">Baixe uma cópia completa dos dados. Recomendo uma vez por semana, guardada no seu Google Drive.</p>
       <div class="btns mt"><button class="btn primary sm" data-act="backup">${ic("dl")} Baixar backup</button><label class="btn ghost sm">Importar backup<input type="file" accept=".json" data-act="import" hidden></label></div></div>
     <div class="card"><h2>Lixeira</h2>${trash.length ? `<ul class="list">${trash.map(t => `<li><span><b>${esc(label(t))}</b><span class="muted small">${{ clientes: "Cliente", servicos: "Serviço", cobrancas: "Cobrança", historico: "Anotação" }[t.col]} · apagado em ${fdate(t.x.excluidoEm)}</span></span><span class="btns"><button class="btn ghost sm" data-act="restore" data-col="${t.col}" data-id="${t.x.id}">Restaurar</button><button class="ibtn sm" data-act="destroy" data-col="${t.col}" data-id="${t.x.id}" aria-label="Apagar de vez">${ic("trash")}</button></span></li>`).join("")}</ul>` : empty("A lixeira está vazia.")}</div>
@@ -447,6 +506,22 @@ const A = {
   newNota: el => openForm({ title: "Nova anotação", fields: F.nota(el.dataset.cli), onSave: d => S.save("historico", { ...d, tipo: "nota" }) }),
   editNota: el => { const h = S.db.historico.find(x => x.id === el.dataset.id); openForm({ title: "Editar anotação", fields: F.nota(h.clienteId), data: h, onSave: d => S.save("historico", d), danger: { label: "Apagar", confirm: "Mandar esta anotação para a lixeira?", run: () => S.trash("historico", h.id) } }); },
   pay: el => markPaid(el.dataset.id),
+  editPix: () => openForm({ title: "Chave Pix", data: pixCfg() || {}, fields: [
+      { k: "chave", label: "Chave Pix", req: true, wide: true, ph: "CPF, CNPJ, e-mail, celular (+5519...) ou chave aleatória" },
+      { k: "nome", label: "Nome do recebedor", req: true, ph: "Como aparece no seu banco" },
+      { k: "cidade", label: "Cidade", req: true, ph: "Ex.: Jaguariuna" }],
+    onSave: d => S.save("config", { ...d, id: "pix" }) }),
+  pix: el => {
+    const c = S.db.cobrancas.find(x => x.id === el.dataset.id), cfg = pixCfg();
+    if (!cfg) { toast("Cadastre sua chave Pix em Ajustes primeiro.", true); location.hash = "#/config"; return; }
+    const code = pixPayload(cfg, c.valor, c.id), wa = waLink(cliente(c.clienteId)?.whatsapp, cobMsg(c)), d = $("#modal");
+    d.innerHTML = `<div class="mform"><header><h2>Pix · ${brl(c.valor)}</h2><button class="ibtn" data-close aria-label="Fechar">×</button></header>
+      <div class="pixbox"><div class="qr">${qrSvg(code)}</div><p class="muted small">${esc(cliName(c.clienteId))} · ${esc(c.descricao)} · vence ${fdate(c.vencimento)}</p>
+      <label class="fld wide"><span>Pix copia e cola</span><textarea rows="3" readonly>${esc(code)}</textarea></label></div>
+      <footer><span class="sp"></span><button class="btn ghost" data-copy>Copiar código</button>${wa ? `<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ic("wa")} Enviar pelo WhatsApp</a>` : ""}</footer></div>`;
+    d.showModal(); $("[data-close]", d).onclick = () => d.close();
+    $("[data-copy]", d).onclick = async () => { try { await navigator.clipboard.writeText(code); toast("Código copiado"); } catch { $("textarea", d).select(); toast("Selecione e copie o código", true); } };
+  },
   genMonthly: () => generateMonthly(),
   csv: () => {
     const rows = [["Cliente", "Descrição", "Tipo", "Valor", "Vencimento", "Pago em", "Forma", "Situação"], ...(state._cobList || []).map(c => [cliName(c.clienteId), c.descricao, TIPO_COB[c.tipo], String(c.valor).replace(".", ","), fdate(c.vencimento), c.pagoEm ? fdate(c.pagoEm) : "", FORMAS[c.forma] || "", ST_COB[cobStatus(c)]])];
@@ -489,6 +564,7 @@ function render() {
   const sect = p === "cliente" ? "clientes" : p;
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === sect));
   $("#view").innerHTML = view();
+  document.querySelectorAll("#view table").forEach(t => { const h = [...t.querySelectorAll("thead th")].map(th => th.textContent); t.querySelectorAll("tbody tr").forEach(r => [...r.cells].forEach((td, i) => td.dataset.l = h[i] || "")); });
   document.title = `${(NAV.find(n => n[0] === sect) || [, "Painel"])[1]} · Painel SoftTech`;
 }
 
@@ -540,7 +616,7 @@ function loginScreen(msg = "") {
 S.initAuth(async u => {
   if (!u) return loginScreen();
   $("#app").innerHTML = `<div class="login"><div class="spin" aria-label="Carregando"></div></div>`;
-  try { await S.loadAll(); shell(); }
+  try { await S.loadAll(); shell(); generateMonthly(true).catch(console.error); }
   catch (e) {
     console.error(e);
     if (e.code === "permission-denied") {

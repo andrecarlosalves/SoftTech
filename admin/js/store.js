@@ -3,8 +3,8 @@
 import { firebaseConfig, FIREBASE_SDK, DEMO } from "./config.js";
 import { seed } from "./seed.js";
 
-export const COLS = ["clientes", "servicos", "cobrancas", "historico"];
-export const db = { clientes: [], servicos: [], cobrancas: [], historico: [] };
+export const COLS = ["clientes", "servicos", "cobrancas", "historico", "config"];
+export const db = { clientes: [], servicos: [], cobrancas: [], historico: [], config: [] };
 
 let fb = null;   // módulos do Firebase quando em produção
 let user = null;
